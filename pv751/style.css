@@ -1934,6 +1934,11 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 10px rgba(255,180,74
 .mdpad .btn { background: rgba(17, 13, 32, .2); border-color: rgba(216, 194, 255, .32); opacity: .78; }
 .mdpad .btn:active { opacity: 1; background: rgba(255, 180, 74, .3); }
 .pslot span { overflow-wrap: normal; word-break: keep-all; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 9.5px; letter-spacing: -.2px; }
+@media (max-width: 390px) {
+  /* narrow phones: party in two rows (3 + 2) so every name shows in full */
+  .party-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pslot span { font-size: 11px; letter-spacing: 0; }
+}
 
 /* web build (iPhone Safari): reminders need the Android app; keep the notch clear */
 .row:has(> [data-act=notif]), .field:has([data-act=hours]), .field:has(#qs), .btns:has([data-act=testnotif]), [data-act=askperm] { display: none !important; }
