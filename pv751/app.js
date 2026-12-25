@@ -57,10 +57,22 @@
           xp: p.xp, xpNeed: E.xpNeeded(p.level), points: p.points, stats: p.stats, streak: p.streak,
           crystals: p.crystals, energy: p.energy, maxEnergy: E.MAX_ENERGY, enAt: p.enAt || 0, enMin: E.ENERGY_REGEN_MIN, shards: p.shards || 0, potions: p.potions, steps: widgetSteps(),
           event: S.event ? { title: S.event.title, end: S.event.end, done: !!S.event.done } : null,
-          hunt: huntSummary(), tonight: tonightSummary()
+          hunt: huntSummary(), tonight: tonightSummary(), face: faceFile(), look: uiLook(), binders: bindersWatch()
         }));
       } catch (e) { }
     }, 800);
+  }
+  // v8.2: art file names for the widget and the watch (they carry the same pictures). '' where the art is still a placeholder.
+  function artFile(sp) { var u = sp && sp.painted ? String(sp.fb || sp.url || '') : ''; var m = /img\/(spirits\/[^.\/]+)\.webp$/.exec(u); return m ? m[1] : ''; }
+  function faceFile() { var id = portraitId(); return id === 'original' ? 'hero/face' : 'hero/portraits/' + id; }
+  function uiLook() { return (S.settings && S.settings.look) || 'night'; }
+  function bindersWatch() {
+    try {
+      if (!E.binderList) return null;
+      var met = E.binderList(S).filter(function (b) { return b.met; });
+      if (!met.length) return null;
+      return { crests: E.binderCrests(S), bonus: +(E.binderCrests(S) * 0.25).toFixed(2), lseals: S.player.lseals | 0, met: met.map(function (b) { return { n: b.name, c: b.crest | 0, col: b.color }; }) };
+    } catch (e) { return null; }
   }
   // v7.7: Tonight for the widget and the watch: quests done, charge, chest, and what each open quest pays
   function tonightSummary() {
@@ -107,7 +119,7 @@
       E.GATES.forEach(function (g) { if (g.secret) return; var gk = g.key || g.rank; if (p.firstClears[gk]) cleared++; else if (!nextG) nextG = g; });
       out.gates = { cleared: cleared, total: E.GATES.filter(function (g) { return !g.secret; }).length, next: nextG ? nextG.name : '', nextLv: nextG ? E.showLv(nextG.rec) : 0 };
       var party = (E.ensureParty(S).ids || []).filter(function (id) { return S.allies[id]; }).slice(0, E.partySlots(S));
-      out.party = party.map(function (id) { var a = S.allies[id], df = E.allyDef(id); return { name: E.allyForm(id, a.lvl).name, lvl: a.lvl, el: df.el, tier: a.tier || 0 }; });
+      out.party = party.map(function (id) { var a = S.allies[id], df = E.allyDef(id); var F = E.allyFormA ? E.allyFormA(id, a) : null; return { name: (a.nick || (F && F.name) || E.allyForm(id, a.lvl).name), lvl: a.lvl, el: df.el, tier: a.tier || 0, a: artFile(spiritArt(id, a.stage | 0)) }; });
       out.spirits = Object.keys(S.allies || {}).filter(function (id) { return S.allies[id] && E.allyDef(id); }).length;
       if (E.worldEnsure) {
         var w = E.worldEnsure(S), reg = E.worldRegion(w.y, w.x), disc = E.worldDiscovered(S);
@@ -136,6 +148,7 @@
         t = String(t).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(); if (t.length > 160) t = t.slice(0, 157).replace(/\s\S*$/, '') + '\u2026';
         e.t = t;
       } else e.n = a.name;
+      try { e.a = artFile(o ? spiritArt(a.id, o.stage | 0) : spiritArt0(a.id, 0)); } catch (x) { }
       if (where[a.id]) e.w = where[a.id].slice(0, 4);
       out.push(e);
     });
@@ -147,7 +160,7 @@
     return E.areaCounts(S).map(function (R) {
       var locked = E.landOpen && R.land && !E.landOpen(S, R.land);
       return { n: R.name, c: R.caught, t: R.total, lk: locked ? 1 : 0, lv: R.lvl ? E.showLv(R.lvl[0]) + '\u2013' + E.showLv(R.lvl[1]) : '',
-        z: R.zones.map(function (z) { return { n: cap1(z.name), c: z.caught, t: z.total, m: z.ids.filter(function (id) { return !S.allies[id]; }).slice(0, 12).map(function (id) { return (E.allyDef(id) || {}).name; }) }; }) };
+        z: R.zones.map(function (z) { return { n: cap1(z.name), c: z.caught, t: z.total, m: z.ids.filter(function (id) { return !S.allies[id]; }).slice(0, 12).map(function (id) { return (E.allyDef(id) || {}).name; }), ma: z.ids.filter(function (id) { return !S.allies[id]; }).slice(0, 12).map(function (id) { try { return artFile(spiritArt0(id, 0)); } catch (x) { return ''; } }) }; }) };
     });
   }
   function watchCards() {
@@ -172,6 +185,10 @@
         var bl = E.bounties(S, 0), bd = bl.filter(function (b) { return b.done; }).length, bc = bl.filter(function (b) { return b.done && !b.claimed; }).length;
         if (bl.length) out.push({ id: 'bounties', title: 'BOUNTIES', color: '#ffd36a', lines: bl.map(function (b) { return (b.done ? '\u2713 ' : '\u25CB ') + b.text + (b.done ? '' : ' ' + b.have + '/' + b.need); }).concat(bc ? [bc + ' to claim on your phone'] : []), bar: [bd, bl.length] });
       }
+    } catch (e) { }
+    try {
+      var bw = bindersWatch();
+      if (bw) out.push({ id: 'binders', title: 'RIVAL BINDERS', color: '#ffb46a', lines: [bw.crests + ' crest' + (bw.crests === 1 ? '' : 's') + ' \u00B7 +' + bw.bonus + '% XP for you and your Mythos', bw.met.map(function (b) { return b.n.split(' ')[0] + ' ' + b.c + '/4'; }).join(' \u00B7 '), 'Lantern Seals: ' + bw.lseals] });
     } catch (e) { }
     try {
       if (E.currentLand && E.LANDS) { var L = E.LANDS[E.currentLand(S)]; if (L) out.push({ id: 'land', title: 'WORLD', color: '#b0ffcf', lines: [L.name + (S.tw ? ' \u00B7 in ' + (E.TOWNS && E.TOWNS[S.tw.map.split(':')[0]] || { name: 'town' }).name : '')] }); }
@@ -2684,7 +2701,7 @@
     rep.player.xp = pl.xp; rep.player.xpNeed = E.xpNeeded(pl.level); rep.player.stats = pl.stats;
     rep.player.energy = pl.energy; rep.player.shards = pl.shards || 0; rep.player.potions = pl.potions; rep.player.points = pl.points;
     rep.event = S.event ? { title: S.event.title, end: S.event.end, done: !!S.event.done } : null;
-    rep.hunt = huntSummary(); rep.player.seals = pl.seals || 0;
+    rep.hunt = huntSummary(); rep.player.seals = pl.seals || 0; rep.player.face = faceFile(); rep.look = uiLook();
     rep.cards = watchCards();
     try { rep.codex = codexWatch(); } catch (e) { }
     try { rep.tonight = tonightSummary(); rep.areas = areasWatch(); } catch (e) { }
@@ -3046,7 +3063,7 @@
       '<div class="btns" style="margin-top:8px"><button class="btn ghost small" data-act="backup">Copy backup</button><button class="btn ghost small" data-act="restore">Paste a backup</button></div>' +
       (prefreshInfo() ? '<div class="btns" style="margin-top:8px"><button class="btn ghost small" data-act="prefreshback">Bring back my save from before Start fresh</button></div>' : '') +
       '<div class="btns" style="margin-top:8px"><button class="btn danger small" data-act="reset">Start fresh</button></div>' +
-      '<div class="muted center" style="margin-top:12px;font-size:11px">Ascend v8.1 \u00B7 an original app made with Claude</div>' +
+      '<div class="muted center" style="margin-top:12px;font-size:11px">Ascend v8.2 \u00B7 an original app made with Claude</div>' +
       '<div class="muted center" style="margin-top:6px;font-size:10.5px;line-height:1.5">Creature and interface icons from game-icons.net by Lorc, Delapouite and contributors (CC BY 3.0), recoloured with effects added. Fonts: Rajdhani and Inter (SIL Open Font License). Painted Mythos art (Brasko, Vixi, Owlu, Nylu, Rhenni, Zippi lines) made for Ascend with Canva\u2019s AI image tool.</div></div>';
     return h;
   };
@@ -4884,7 +4901,7 @@
   // finds, landmarks). Grounds meet with soft, irregular edges: the map is drawn on a grid shifted half a tile, and
   // each layer (path, water, deep water, tall grass, rock) is cut out by one of 16 corner masks. Trees stand off the
   // grid in mixed sizes so woods look like woods. Nothing here changes where you can walk.
-  var WA_VER = '81a';
+  var WA_VER = '82a';
   function PIC(n, sz) { return '<i class="pic" style="width:' + sz + 'px;height:' + sz + 'px;background-image:url(' + artUrl('world/i_' + n + '.webp') + '?v=' + WA_VER + ')"></i>'; }
   var WA = { tex: {}, props: {}, pad: {}, cut: {}, ncut: 0, masks: null, bw: {}, nbw: 0 };
   var WLAYER = { ground: 0, ground2: 1, path: 2, grass: 3, water: 4, deep: 5, rock: 6 };

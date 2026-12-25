@@ -1850,6 +1850,13 @@ img.shop-pic { width: 26px; height: 26px; object-fit: contain; flex: 0 0 26px; f
 .crest { font-size: 15px; color: #39425a; }
 .crest.on.t0 { color: #d08a4a; } .crest.on.t1 { color: #cfd8e8; } .crest.on.t2 { color: #ffd36a; } .crest.on.t3 { color: #8fe8ff; text-shadow: 0 0 6px #8fe8ff; }
 .btn.sealbtn.lantern { margin-top: 6px; background: linear-gradient(180deg, rgba(255,211,106,.22), rgba(255,170,60,.12)); border-color: #ffd36a; }
+/* v8.2: Hunter's Road fits a phone (11 ranks): smaller stops, no sideways scroll */
+.road { min-width: 0; overflow: hidden; }
+.road-line { min-width: 2px; }
+.road-stop { flex: 0 0 auto; min-width: 0; }
+.road-stop .rs-b { width: 22px; height: 22px; font-size: 9px; }
+.road-stop .rs-l { font-size: 8px; letter-spacing: -.2px; }
+.road-stop.cur .rs-b { transform: scale(1.1); }
 
 /* web build (iPhone Safari): reminders need the Android app; keep the notch clear */
 .row:has(> [data-act=notif]), .field:has([data-act=hours]), .field:has(#qs), .btns:has([data-act=testnotif]), [data-act=askperm] { display: none !important; }
