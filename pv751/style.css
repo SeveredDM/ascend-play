@@ -1908,6 +1908,9 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 10px rgba(255,180,74
 .bar { border-color: transparent; }
 .bar:not(.hp):not(.mp):not(.ally):not(.bond):not(.sp) > i { background: linear-gradient(90deg, #ff9a3a, #ffb44a); box-shadow: 0 0 8px rgba(255,180,74,.35); }
 .bar.mp > i { background: linear-gradient(90deg, #6a4ad8, #9a7cff); }
+/* battle: seal throw as a night-purple button with a gold edge, Lantern Seal stays gold */
+.btn.sealbtn { background: var(--panel2); border-color: #ffb44a; color: var(--text); }
+.btn.sealbtn.lantern { background: linear-gradient(180deg, rgba(255,211,106,.22), rgba(255,170,60,.12)); border-color: #ffd36a; }
 
 /* web build (iPhone Safari): reminders need the Android app; keep the notch clear */
 .row:has(> [data-act=notif]), .field:has([data-act=hours]), .field:has(#qs), .btns:has([data-act=testnotif]), [data-act=askperm] { display: none !important; }

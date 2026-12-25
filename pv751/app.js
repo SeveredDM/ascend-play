@@ -366,7 +366,7 @@
     $('#hdr').innerHTML =
       '<div class="hdr-top">' + rankBadge(p.level) +
       '<img class="hdr-face" src="' + heroFaceUrl() + '" alt="">' +
-      '<div class="hdr-name" data-act="rename"><div class="n">' + esc(p.name) + ' <span class="pen">\u270E</span></div><div class="l">LV ' + p.level + ' \u00B7 ' + rankName().toUpperCase() + ' \u00B7 ' + (p.title ? '<span class="gold">' + esc(p.title).toUpperCase() + '</span>' : esc(E.className(S).toUpperCase())) + '</div></div>' +
+      '<div class="hdr-name" data-act="rename"><div class="n">' + esc(p.name) + ' <span class="pen">\u270E</span></div><div class="l">Lv ' + p.level + ' \u00B7 ' + rankName() + ' \u00B7 ' + (p.title ? '<span class="gold">' + esc(p.title) + '</span>' : esc(E.className(S))) + '</div></div>' +
       '<button class="hdr-mute' + (S.settings.mute ? ' on' : '') + '" data-act="mutetog" aria-label="' + (S.settings.mute ? 'Unmute' : 'Mute') + '">' + (S.settings.mute ? '\uD83D\uDD07' : '\uD83D\uDD0A') + '</button>' +
       '<button class="hdr-sys' + (ui.tab === 'system' ? ' on' : '') + '" data-tab="system" aria-label="Settings">' + Art3.icon('cog', null, 20) + '</button>' +
       '</div>' +
@@ -1416,7 +1416,7 @@
     var r = b.rewards || {};
     if (b.wild && r.wild) {
       var wv = r.wild;
-      if (wv.kind === 'spirit') return '<div class="ptitle">[ ' + (wv.caught ? 'Caught' : 'Wild Mythos Defeated') + ' ]</div><div class="center trial-res">' + artImg(spiritArt(wv.id, wv.caught ? E.allyFormIdx(wv.lvl) : b.wild.form), 100, wv.caught ? 'joined' : 'left') +
+      if (wv.kind === 'spirit') return '<div class="ptitle">' + (wv.caught ? 'Caught' : 'Wild Mythos Defeated') + '</div><div class="center trial-res">' + artImg(spiritArt(wv.id, wv.caught ? E.allyFormIdx(wv.lvl) : b.wild.form), 100, wv.caught ? 'joined' : 'left') +
         (wv.caught ? '<div class="gold big">' + esc(wv.name) + ' joins you!</div><div class="muted small">Lv ' + wv.lvl + '</div>' : '<div class="big">It fades back into the land.</div>') +
         (r.essence ? '<div class="ess small">+' + r.essence + ' ' + esc(E.allyDef(wv.id).name) + ' Essence</div>' : '') +
         (r.smithParts ? r.smithParts.map(function (g) { return '<div class="small gold">⚒ ' + esc(g.part) + ' for ' + esc(g.smith) + ' (' + g.have + '/' + g.need + ')' + (g.have >= g.need ? ' · ready to hand in' : '') + '</div>'; }).join('') : '') + '</div>';
@@ -1429,14 +1429,14 @@
         : r.owned ? '<div class="muted small">You already have it. +6 essence instead.</div>' : '<div class="muted small">It slipped away (' + Math.round(r.chance * 100) + '% chance). Your next win against it has a better chance.</div>') +
       '<div class="small">Damage this fight: ' + (r.dealt || 0).toLocaleString() + '</div></div>';
     if (b.weekly) return '<div class="ptitle">Weekly Boss Defeated</div>' + (r.title ? '<div class="center gold small">New title: ' + esc(r.title) + '</div>' : '') + '<div class="center small">+' + r.shards + ' Forge Shards \u00B7 +' + r.potion + ' potions</div>';
-    if (b.tower) return '<div class="ptitle">[ Floor ' + b.tower + ' Cleared ]</div>' + (r.title ? '<div class="center gold small">New title: ' + esc(r.title) + '</div>' : '') + (r.item ? '<div class="loot">' + itemRowHtml(r.item, false) + '</div>' : '') + '<div class="center small muted">' + (E.towerInfo(S).triesLeft ? E.towerInfo(S).triesLeft + ' Spire tries left today' : 'No Spire tries left today') + '</div>';
+    if (b.tower) return '<div class="ptitle">Floor ' + b.tower + ' Cleared</div>' + (r.title ? '<div class="center gold small">New title: ' + esc(r.title) + '</div>' : '') + (r.item ? '<div class="loot">' + itemRowHtml(r.item, false) + '</div>' : '') + '<div class="center small muted">' + (E.towerInfo(S).triesLeft ? E.towerInfo(S).triesLeft + ' Spire tries left today' : 'No Spire tries left today') + '</div>';
     if (b.friendDuel) return '<div class="ptitle">Duel Won</div><div class="center small muted">' + (r.paid ? 'Duel rewards left today: ' + Math.max(0, E.DUEL_REWARDS - E.duelState(S).paid) : 'No more duel rewards today, but the win counts.') + '</div>';
     if (b.god) return '<div class="ptitle">The Heart of All Gates</div><div class="center small">' + esc(r.line || '') + '</div>';
-    if (b.droom != null) return '<div class="ptitle">[ ' + (b.dkind === 'elite' ? 'Elite Down' : 'Pack Scattered') + ' ]</div>' + dunMiniProgress();
-    if (b.dboss && r.dungeon) { var dd = r.dungeon; return '<div class="ptitle">[ ' + (b.hard ? 'Hard Gate Cleared' : 'Gate Cleared') + ' ]</div><div class="center small muted">' + 'Explored ' + dd.explored + '% \u00B7 ' + dd.picks + ' finds. On the way in: <span class="gold">\u25C6 ' + dd.cr + '</span> \u00B7 +' + dd.xp + ' XP' + (dd.potions ? ' \u00B7 +' + dd.potions + ' potion' + (dd.potions > 1 ? 's' : '') : '') + (dd.items.length ? ' \u00B7 ' + esc(dd.items.join(', ')) : '') + '</div>'; }
+    if (b.droom != null) return '<div class="ptitle">' + (b.dkind === 'elite' ? 'Elite Down' : 'Pack Scattered') + '</div>' + dunMiniProgress();
+    if (b.dboss && r.dungeon) { var dd = r.dungeon; return '<div class="ptitle">' + (b.hard ? 'Hard Gate Cleared' : 'Gate Cleared') + '</div><div class="center small muted">' + 'Explored ' + dd.explored + '% \u00B7 ' + dd.picks + ' finds. On the way in: <span class="gold">\u25C6 ' + dd.cr + '</span> \u00B7 +' + dd.xp + ' XP' + (dd.potions ? ' \u00B7 +' + dd.potions + ' potion' + (dd.potions > 1 ? 's' : '') : '') + (dd.items.length ? ' \u00B7 ' + esc(dd.items.join(', ')) : '') + '</div>'; }
     if (b.rift) return '<div class="ptitle">Rift Sealed</div>';
     if (b.contract) return '<div class="ptitle">Contract Complete</div>' + (r.swiftDone ? '<div class="center green small">Swift bonus: double shards</div>' : '') + (r.firstBonus ? '<div class="center green small">First run today: +50% shards</div>' : '');
-    return '<div class="ptitle">[ ' + 'Gate Cleared' + ' ]</div>';
+    return '<div class="ptitle">' + 'Gate Cleared' + '</div>';
   }
   function renderControls() {
     var b = ui.battle, p = S.player, h = '';
@@ -2127,7 +2127,7 @@
     var p = S.player, money = '<span class="gold">\u25C6 ' + p.crystals + '</span> \u00B7 <span class="shard">\u2B22 ' + (p.shards || 0) + '</span>';
     if (tab === 'stock') {
       var k = E.smithStock(S, tid); save();
-      h += '<div class="panel"><div class="ptitle">[ ' + esc(sm.name.split(' ')[0]) + '\u2019s Stock ]<small>' + money + ' \u00B7 new stock in ' + fmtLeftShort(k.refreshAt - Date.now()) + '</small></div>' +
+      h += '<div class="panel"><div class="ptitle">' + esc(sm.name.split(' ')[0]) + '\u2019s Stock<small>' + money + ' \u00B7 new stock in ' + fmtLeftShort(k.refreshAt - Date.now()) + '</small></div>' +
         k.items.map(function (it) { return itemRowHtml(it, false, it.sold ? '<span class="muted">SOLD</span>' : '<button class="btn small gold" data-act="smithbuy" data-arg="' + it.uid + '"' + (p.crystals < it.price ? ' disabled' : '') + '>Buy<br>\u25C6 ' + it.price + '</button>'); }).join('') +
         '<div class="muted center small" style="margin-top:8px">New stock every ' + E.STOCK_HOURS + ' hours. ' + esc(sm.name.split(' ')[0]) + ' specialises in ' + sm.w.map(function (w) { return E.WEAPON_TYPES[w].name.toLowerCase() + 's'; }).join(' and ') + ', and ' + sm.a.map(function (a) { return E.ARMOR_TYPES[a].name.toLowerCase(); }).join(' and ') + '. Smiths in higher regions sell stronger gear.</div></div>';
     } else if (tab === 'upgrade') {
@@ -2341,7 +2341,7 @@
   function bountyPanel(slot) {
     var L = E.bounties(S, slot), bo = E.bountyBonus(S, slot), end = E.bountyEndsAt(slot), left = Math.max(0, end - Date.now());
     var leftTxt = left > 86400000 ? Math.floor(left / 86400000) + 'd ' + Math.floor((left % 86400000) / 3600000) + 'h' : fmtLeftShort(left);
-    var h = '<div class="panel bounties' + (slot ? ' weekly-b' : '') + '"><div class="ptitle">[ ' + (slot ? 'Weekly' : 'Daily') + ' Bounties ]<small>New ones in ' + leftTxt + '</small></div>';
+    var h = '<div class="panel bounties' + (slot ? ' weekly-b' : '') + '"><div class="ptitle">' + (slot ? 'Weekly' : 'Daily') + ' Bounties<small>New ones in ' + leftTxt + '</small></div>';
     h += L.map(function (b) {
       var pct = Math.round(b.have / b.need * 100);
       return '<div class="bty' + (b.claimed ? ' claimed' : b.done ? ' done' : '') + '">' + GI(b.icon, b.claimed ? '#5fd38a' : b.done ? '#ffd36a' : null, 30, 'bty-i') +
@@ -2408,7 +2408,7 @@
     var p = S.player, h = '', cat = ui.jcat || 'all';
     // road
     var r = E.road(S);
-    h += '<div class="panel"><div class="ptitle">[ Hunter\'s Road ]<small>Your Lantern Guild rank</small></div><div class="road">' + r.stops.map(function (x, i) {
+    h += '<div class="panel"><div class="ptitle">Hunter\'s Road<small>Your Lantern Guild rank</small></div><div class="road">' + r.stops.map(function (x, i) {
       return (i ? '<div class="road-line' + (i <= r.cur ? ' on' : '') + '"></div>' : '') +
         '<div class="road-stop' + (i < r.cur ? ' past' : i === r.cur ? ' cur' : '') + '" title="' + esc(x.name) + '"><div class="rs-b">' + x.r + '</div><div class="rs-l">Lv ' + E.showLv(x.lv) + '</div></div>';
     }).join('') + '</div>' +
@@ -3608,7 +3608,7 @@
   }
   function portraitModal(first, onDone) {
     var cur = first ? (S.player.portrait || 'original') : portraitId();
-    var h = '<div class="panel"><div class="ptitle">[ ' + (first ? 'Choose Your Hunter' : 'Your Portrait') + ' ]<small>' + (first ? 'Pick the face the System will know you by. You can change it later on Hero.' : 'Tap one to use it') + '</small></div><div class="pgrid">' +
+    var h = '<div class="panel"><div class="ptitle">' + (first ? 'Choose Your Hunter' : 'Your Portrait') + '<small>' + (first ? 'Pick the face the System will know you by. You can change it later on Hero.' : 'Tap one to use it') + '</small></div><div class="pgrid">' +
       PORTRAITS.map(function (x) { return '<div class="pcard' + (x.id === cur ? ' sel' : '') + '" data-pp="' + x.id + '"><img src="' + portraitUrl(x.id) + '" alt=""><span>' + esc(x.name) + '</span></div>'; }).join('') +
       '</div><div class="btns"><button class="btn" data-x="ok">' + (first ? 'This is me' : 'Use this portrait') + '</button>' + (first ? '' : '<button class="btn ghost" data-x="no">Cancel</button>') + '</div>' +
       (first && window.ASCEND_WEB ? '<div class="muted small center" style="margin-top:8px">Played before? <button class="btn ghost small" data-x="load">Load a backup</button></div>' : '') + '</div>';
@@ -3997,7 +3997,7 @@
     var x = E.guildInfo(S), d = E.GUILD_EXPEDITIONS.filter(function (e) { return e.id === expId; })[0]; if (!d) return;
     var free = x.recruits.filter(function (c) { return !c.busy; });
     if (!free.length) return toast('Everyone in your crew is away.');
-    var o = openModal('<div class="panel"><div class="ptitle">[ ' + esc(d.name) + ' ]<small>' + d.hours + ' hours \u00B7 up to 3 recruits</small></div><div class="small muted">' + esc(d.desc) + ' ' + E.TOWN_TYPES[d.pref].name + ' recruits count for more.</div>' +
+    var o = openModal('<div class="panel"><div class="ptitle">' + esc(d.name) + '<small>' + d.hours + ' hours \u00B7 up to 3 recruits</small></div><div class="small muted">' + esc(d.desc) + ' ' + E.TOWN_TYPES[d.pref].name + ' recruits count for more.</div>' +
       '<div class="crew pick">' + free.map(function (c) {
         return '<label class="crew-m"><input type="checkbox" value="' + c.r.town + '/' + c.r.id + '">' + townFace(c.r.town, c.r.id, 'crew-face') + '<div class="small"><b>' + esc(c.person.name.split(' ')[0]) + '</b></div><div class="tiny">Lv ' + c.r.lvl + ' \u00B7 ' + E.TOWN_TYPES[c.person.type].name + '</div></label>';
       }).join('') + '</div><div class="center small" id="gchance">Pick a crew.</div>' +
@@ -6441,7 +6441,7 @@
   ACTIONS.pslot = function (i, after) {
     i = +i; if (typeof after !== 'function') after = null; var P = E.ensureParty(S), cur = P.ids[i];
     var mine = E.ALLIES.filter(function (a) { return S.allies[a.id]; }).sort(function (x, y) { return S.allies[y.id].lvl - S.allies[x.id].lvl; });
-    var h = '<div class="panel"><div class="ptitle">[ Party Slot ' + (i + 1) + ' ]<small>Pick a Mythos for this slot</small></div><div class="spgrid">';
+    var h = '<div class="panel"><div class="ptitle">Party Slot ' + (i + 1) + '<small>Pick a Mythos for this slot</small></div><div class="spgrid">';
     mine.forEach(function (a) {
       var own = E.ensureAlly(S.allies[a.id]), F = E.allyForm(a.id, own.lvl), inP = P.ids.indexOf(a.id);
       h += '<div class="spcard r-' + a.rarity + (a.id === cur ? ' sel' : '') + '" data-pp="' + a.id + '" style="--gc:' + a.color + '">' + artImg(spiritArt(a.id, F.idx), 64) +
@@ -6606,7 +6606,7 @@
     var o = E.evolveOptions(S, id); if (!o || o.max) return toast('Already in its final form.');
     if (!o.lvlOk) return toast('It can evolve at Lv ' + o.need + '.');
     var F = E.allyFormA(id, a);
-    var h = '<div class="panel"><div class="ptitle">[ Evolve ' + esc(a.nick || F.name) + ' ]<small>Pick a form, or keep its current form for now.</small></div>' + o.options.map(function (x) {
+    var h = '<div class="panel"><div class="ptitle">Evolve ' + esc(a.nick || F.name) + '<small>Pick a form, or keep its current form for now.</small></div>' + o.options.map(function (x) {
       return '<div class="row evo-opt' + (x.ok ? '' : ' locked') + '">' + artImg(spiritArt(id, x.art), 64) + '<div style="flex:1;min-width:0"><b>' + esc(x.name) + '</b>' + (x.main ? ' <span class="tiny muted">main route</span>' : '') + (x.seen ? ' <span class="tiny green">reached before</span>' : '') +
         '<div class="small muted">' + esc(x.desc) + '</div>' + (x.ok ? '' : '<div class="small gold">Needs: ' + esc(x.why) + '</div>') + '</div><button class="btn small' + (x.ok ? ' gold' : '') + '" data-r="' + x.r + '"' + (x.ok ? '' : ' disabled') + '>Evolve</button></div>';
     }).join('') + '<div class="btns"><button class="btn ghost block" data-x="no">Not now</button></div></div>';
