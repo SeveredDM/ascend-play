@@ -1865,7 +1865,7 @@ img.shop-pic { width: 26px; height: 26px; object-fit: contain; flex: 0 0 26px; f
   .road-stop .rs-b { width: 20px; height: 20px; font-size: 8px; }
 }
 
-/* ===================== v8.3 Lantern Night (Sev's pick, look C): deep night with lantern gold ===================== */
+/* ===================== v8.3 Lantern Night (look C): deep night with lantern gold ===================== */
 :root {
   --bg: #120f1e; --bg2: #1d1830;
   --panel: rgba(42, 35, 66, 0.94); --card: rgba(52, 44, 82, 0.92); --panel2: #342c52;
