@@ -1911,6 +1911,28 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 10px rgba(255,180,74
 /* battle: seal throw as a night-purple button with a gold edge, Lantern Seal stays gold */
 .btn.sealbtn { background: var(--panel2); border-color: #ffb44a; color: var(--text); }
 .btn.sealbtn.lantern { background: linear-gradient(180deg, rgba(255,211,106,.22), rgba(255,170,60,.12)); border-color: #ffd36a; }
+/* v8.3 check fixes */
+/* 1. party row: five slots always fit the card at 360 px */
+.party-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pslot { min-width: 0; overflow: hidden; }
+.pslot span { max-width: 100%; overflow-wrap: anywhere; }
+/* 2. boss bar: the move tag gets its own clean line under the name */
+.bb-n .intent, .b-bossbar .intent { display: flex; width: fit-content; max-width: 100%; margin: 4px 0 0; white-space: nowrap; gap: 4px; align-items: center; }
+.bb-n .intent svg, .bb-n .intent img { flex: none; }
+/* 3. battle win card: full Mythos name and level, on two lines when needed */
+.b-res-card .sp-n { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+.b-res-card .sp-n .muted { display: block; }
+/* 4. rank as a round emblem, not a button-like box */
+.rank-badge.emblem { border-radius: 50%; border: 1.5px solid #b07cff; background: var(--panel2); color: #ffd88a; box-shadow: none; text-shadow: none; font-size: 15px; }
+.rank-badge.emblem.small { font-size: 12px; }
+.rank-badge.emblem.sov { font-size: 10px; }
+.rank-badge.emblem.unranked { border-color: var(--line2); }
+/* 5. quest tags: room between wrapped rows */
+.qmeta { line-height: 1.9; }
+.qmeta .tag { line-height: 1.35; margin-bottom: 2px; }
+/* 7. map and town arrows: more see-through so townsfolk and markers show through */
+.mdpad .btn { background: rgba(17, 13, 32, .2); border-color: rgba(216, 194, 255, .32); opacity: .78; }
+.mdpad .btn:active { opacity: 1; background: rgba(255, 180, 74, .3); }
 
 /* web build (iPhone Safari): reminders need the Android app; keep the notch clear */
 .row:has(> [data-act=notif]), .field:has([data-act=hours]), .field:has(#qs), .btns:has([data-act=testnotif]), [data-act=askperm] { display: none !important; }

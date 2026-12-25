@@ -188,7 +188,7 @@
     } catch (e) { }
     try {
       var bw = bindersWatch();
-      if (bw) out.push({ id: 'binders', title: 'RIVAL BINDERS', color: '#ffb46a', lines: [bw.crests + ' crest' + (bw.crests === 1 ? '' : 's') + ' \u00B7 +' + bw.bonus + '% XP for you and your Mythos', bw.met.map(function (b) { return b.n.split(' ')[0] + ' ' + b.c + '/4'; }).join(' \u00B7 '), 'Lantern Seals: ' + bw.lseals] });
+      if (bw) out.push({ id: 'binders', title: 'RIVAL BINDERS', color: '#ffb46a', lines: [bw.crests + ' crest' + (bw.crests === 1 ? '' : 's') + ' \u00B7 +' + bw.bonus + '% XP', 'for you and your Mythos', bw.met.map(function (b) { return b.n.split(' ')[0] + ' ' + b.c + '/4'; }).join(' \u00B7 '), 'Lantern Seals: ' + bw.lseals] });
     } catch (e) { }
     try {
       if (E.currentLand && E.LANDS) { var L = E.LANDS[E.currentLand(S)]; if (L) out.push({ id: 'land', title: 'WORLD', color: '#b0ffcf', lines: [L.name + (S.tw ? ' \u00B7 in ' + (E.TOWNS && E.TOWNS[S.tw.map.split(':')[0]] || { name: 'town' }).name : '')] }); }
@@ -277,7 +277,9 @@
   }
   function rankBadge(level, small) {
     var r = E.playerRank ? E.playerRank(S) : E.hunterRankInfo(level);
-    return '<div class="rank-badge' + (small ? ' small' : '') + (r.num.length > 2 ? ' sov' : '') + '" title="' + r.name + '">' + r.num + '</div>';
+    // v8.3: a round guild emblem; before you join, a quiet flame instead of a dash, so it never reads as a button
+    if (!r.joined && (r.num === '\u2013' || r.idx < 0)) return '<div class="rank-badge emblem unranked' + (small ? ' small' : '') + '" title="Not in the Lantern Guild yet">' + GI('flame-spin', '#a99cc8', small ? 14 : 20) + '</div>';
+    return '<div class="rank-badge emblem' + (small ? ' small' : '') + (r.num.length > 2 ? ' sov' : '') + '" title="' + r.name + '">' + r.num + '</div>';
   }
 
   // ---------- modal layer ----------
@@ -1002,7 +1004,7 @@
     if (ui.sview === 'class') return statusSwitch() + '<div class="view-title">Class</div>' + classView();
     var p = S.player, d = E.derived(S);
     var h = statusSwitch() + '<div class="view-title">Status Window</div>';
-    h += '<div class="panel"><div class="ptitle">Status</div><div class="hero-status">' + spriteImg(heroSprite(), 2.4) + '<button class="hero-banner" data-act="portrait">Change character</button></div><div class="status-grid">' +
+    h += '<div class="panel"><div class="hero-status">' + spriteImg(heroSprite(), 2.4) + '<button class="hero-banner" data-act="portrait">Change character</button></div><div class="status-grid">' +
       '<div><div class="k">Name</div><div class="v" data-act="rename" style="text-decoration:underline dotted">' + esc(p.name) + '</div></div>' +
       '<div><div class="k">Level</div><div class="v">' + p.level + '<small class="muted">/' + E.MAX_PLAYER_LVL + '</small></div></div>' +
       '<div><div class="k">Title</div><div class="v gold" data-act="title" style="text-decoration:underline dotted">' + (p.title ? esc(p.title) : 'None') + '</div></div>' +
