@@ -1933,6 +1933,7 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 10px rgba(255,180,74
 /* 7. map and town arrows: more see-through so townsfolk and markers show through */
 .mdpad .btn { background: rgba(17, 13, 32, .2); border-color: rgba(216, 194, 255, .32); opacity: .78; }
 .mdpad .btn:active { opacity: 1; background: rgba(255, 180, 74, .3); }
+.pslot span { overflow-wrap: normal; word-break: keep-all; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 9.5px; letter-spacing: -.2px; }
 
 /* web build (iPhone Safari): reminders need the Android app; keep the notch clear */
 .row:has(> [data-act=notif]), .field:has([data-act=hours]), .field:has(#qs), .btns:has([data-act=testnotif]), [data-act=askperm] { display: none !important; }
