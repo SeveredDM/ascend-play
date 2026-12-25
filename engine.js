@@ -25,7 +25,9 @@
   var QUEST_PCT = { E: 0.02, D: 0.03, C: 0.045, B: 0.065, A: 0.09, S: 0.13 };
   function questReward(s, rank) {
     var r = QUEST_REWARD[rank] || QUEST_REWARD.D, L = (s && s.player && s.player.level) || 1, e = plv(s);
-    return { xp: Math.round(r.xp + QUEST_PCT[rank in QUEST_PCT ? rank : 'D'] * xpNeeded(L)), cr: Math.round(r.cr * (1 + (e - 1) / 30)), en: r.en };
+    // v8.1 final pass: a lift for real quests through Lv 10 to 100, where fights had pushed their share of the night's XP down to a quarter
+    var lift = 1 + 0.5 * Math.max(0, 1 - Math.abs(L - 50) / 55);
+    return { xp: Math.round(r.xp + QUEST_PCT[rank in QUEST_PCT ? rank : 'D'] * xpNeeded(L) * lift), cr: Math.round(r.cr * (1 + (e - 1) / 30)), en: r.en };
   }
   var MAX_ENERGY = 100;
   // v4.2: energy refills over time, 1 point every ENERGY_REGEN_MIN minutes up to MAX_ENERGY, even while the app is closed.
@@ -678,7 +680,7 @@
       if (!s.quests.some(function (q) { return q.steps; }))
         addQuest(s, { id: 'steps', title: 'Walk 12,000 steps', note: 'Counted by your watch. Rest on Friday and Saturday nights.', rank: 'C', type: 'weekly', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'], stat: 'AGI', steps: 12000 }, 'claude');
     }
-    // v2.1: per-quest streaks; a Meditate streak pays Intelligence
+    // v2.1: per-quest streaks; a quest's own streak can pay Intelligence
     (s.quests || []).forEach(function (q) {
       if (!q.qs) q.qs = { count: q.lastDone ? 1 : 0, last: q.lastDone || '', best: q.lastDone ? 1 : 0 };
       if (q.streakStat === undefined) q.streakStat = '';
@@ -1299,7 +1301,7 @@
   function allyXpNeeded(lvl) { return Math.max(12, Math.round(xpNeeded(lvl || 1) * ALLY_XP_K)); }
   // v7.8.1: a lift through the middle levels (shown Lv 40 to 90), where the hero's curve steepens, so Mythos keep their lead there too
   // v7.8.1: extra Mythos XP by foe level (table levels), so Mythos keep at least a 15% lead over the hero at every level
-  var ALLY_LIFT = [[1, 1], [6, 1], [12, 1.2], [20, 1.14], [25, 1.2], [30, 1.42], [42, 1.46], [52, 1.45], [56, 1.3], [62, 1.1], [70, 1.02], [95, 1], [110, 1.06], [140, 1.06]];
+  var ALLY_LIFT = [[1, 1], [6, 1], [12, 1.2], [20, 1.22], [25, 1.38], [30, 1.3], [42, 1.34], [52, 1.38], [56, 1.3], [62, 1.1], [70, 1.02], [85, 1.06], [95, 1.1], [110, 1.06], [140, 1.06]]; // v8.1: evened out after the final-pass sim
   function allyMidLift(L) {
     var T = ALLY_LIFT; if (L <= T[0][0]) return T[0][1];
     for (var i = 1; i < T.length; i++) if (L <= T[i][0]) { var a = T[i - 1], b = T[i]; return a[1] + (b[1] - a[1]) * (L - a[0]) / (b[0] - a[0]); }
@@ -1452,6 +1454,7 @@
   function addAllyXp(s, id, amt, out) {
     var a = s.allies[id]; if (!a) return;
     if (a.peak && a.lvl < a.peak && amt > 0) amt = Math.round(amt * CATCHUP);
+    if (hooks.allyXpMult && amt > 0) { try { amt = Math.round(amt * hooks.allyXpMult(s)); } catch (e) { } } // v8.1: Binder crests count for Mythos too
     ensureAlly(a);
     var before = a.lvl, cap = LVL_CAP[a.stage | 0] || MAX_ALLY_LVL, banked = 0;
     if (a.lvl >= cap) {

@@ -1017,14 +1017,20 @@
       '<div><div class="k">Weapon element</div><div class="v">' + (d.wEl ? elName(d.wEl) : 'None') + '</div></div>' +
       '<div><div class="k">Resistances</div><div class="v small">' + (Object.keys(d.res).length ? Object.keys(d.res).map(function (k) { return E.ELEMENTS[k].icon + ' ' + d.res[k] + '%'; }).join(' ') : 'None') + '</div></div></div></div>';
     h += '<div class="panel"><div class="ptitle">[ Skills ]</div>';
+    // v8.1 QoL: only the next two locked skills show; the rest fold behind one line
+    var lockedN = 0, hidden = 0;
     E.SKILLS.forEach(function (k) {
       var lk = E._i.plv(S) < k.lvl;
+      if (lk && ++lockedN > 2 && !ui.allSkills) { hidden++; return; }
       h += '<div class="skill' + (lk ? ' locked' : '') + '"><div class="row"><span class="sn">' + esc(k.name) + '</span><span class="spacer"></span><span class="muted">' +
         (lk ? 'Unlocks at Lv ' + E.showLv(k.lvl) : k.mp + ' MP') + '</span></div><div class="sd">' + esc(k.desc) + '</div></div>';
     });
+    if (hidden) h += '<button class="btn ghost small" data-act="allskills" style="width:100%;margin-top:6px">Show ' + hidden + ' later skill' + (hidden === 1 ? '' : 's') + '</button>';
+    else if (ui.allSkills && lockedN > 2) h += '<button class="btn ghost small" data-act="allskills" style="width:100%;margin-top:6px">Show fewer</button>';
     h += '</div>';
     return h;
   };
+  ACTIONS.allskills = function () { ui.allSkills = !ui.allSkills; render(); };
   ACTIONS.pt = function (k) { if (E.assignPoint(S, k, 1)) { save(); render(); buzz(15); } };
   // v5.1: element aura for a form's art. stage 0 is faint, 1 is stronger, 2 (final) is strongest; legendaries add a gold ring.
   var AURA_EC = { fire: '#ff7a2e', water: '#3d8bff', earth: '#c79352', frost: '#6fe3ff', storm: '#ffe14d', light: '#fff2b0', shadow: '#b36bff' };
@@ -2310,7 +2316,7 @@
     }).join('');
     var left = L.length - met.length;
     if (left > 0) h += '<div class="muted small" style="margin-top:6px">' + left + ' more Binder' + (left === 1 ? ' is' : 's are') + ' out there somewhere.</div>';
-    h += '<div class="muted small" style="margin-top:6px">Each crest adds 0.25% XP. Lantern Seals: ' + (S.player.lseals | 0) + '.</div>';
+    h += '<div class="muted small" style="margin-top:6px">Each crest adds 0.25% XP for you and your Mythos. Lantern Seals: ' + (S.player.lseals | 0) + '.</div>';
     return h + '</div>';
   }
   ACTIONS.jview = function (v) { ui.jview = v; render(); $('#main').scrollTop = 0; };
@@ -3040,7 +3046,7 @@
       '<div class="btns" style="margin-top:8px"><button class="btn ghost small" data-act="backup">Copy backup</button><button class="btn ghost small" data-act="restore">Paste a backup</button></div>' +
       (prefreshInfo() ? '<div class="btns" style="margin-top:8px"><button class="btn ghost small" data-act="prefreshback">Bring back my save from before Start fresh</button></div>' : '') +
       '<div class="btns" style="margin-top:8px"><button class="btn danger small" data-act="reset">Start fresh</button></div>' +
-      '<div class="muted center" style="margin-top:12px;font-size:11px">Ascend v8.0 \u00B7 an original app made with Claude</div>' +
+      '<div class="muted center" style="margin-top:12px;font-size:11px">Ascend v8.1 \u00B7 an original app made with Claude</div>' +
       '<div class="muted center" style="margin-top:6px;font-size:10.5px;line-height:1.5">Creature and interface icons from game-icons.net by Lorc, Delapouite and contributors (CC BY 3.0), recoloured with effects added. Fonts: Rajdhani and Inter (SIL Open Font License). Painted Mythos art (Brasko, Vixi, Owlu, Nylu, Rhenni, Zippi lines) made for Ascend with Canva\u2019s AI image tool.</div></div>';
     return h;
   };
@@ -4878,7 +4884,7 @@
   // finds, landmarks). Grounds meet with soft, irregular edges: the map is drawn on a grid shifted half a tile, and
   // each layer (path, water, deep water, tall grass, rock) is cut out by one of 16 corner masks. Trees stand off the
   // grid in mixed sizes so woods look like woods. Nothing here changes where you can walk.
-  var WA_VER = '80a';
+  var WA_VER = '81a';
   function PIC(n, sz) { return '<i class="pic" style="width:' + sz + 'px;height:' + sz + 'px;background-image:url(' + artUrl('world/i_' + n + '.webp') + '?v=' + WA_VER + ')"></i>'; }
   var WA = { tex: {}, props: {}, pad: {}, cut: {}, ncut: 0, masks: null, bw: {}, nbw: 0 };
   var WLAYER = { ground: 0, ground2: 1, path: 2, grass: 3, water: 4, deep: 5, rock: 6 };
