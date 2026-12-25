@@ -1451,9 +1451,17 @@
     return { ok: true, prev: prev.name, name: d.name, gain: gain, legacy: a.legacy, peak: a.peak };
   }
   var CATCHUP = 3;
+  // v8.1: evens the Mythos lead out to about 24 percent fewer fights per level than the hero, by the Mythos's own level (from the final-pass sim)
+  var ALLY_TRIM = [[5, 0.845], [8, 1.055], [10, 1.008], [15, 1.033], [20, 0.892], [25, 0.974], [30, 0.996], [35, 0.895], [40, 0.997], [45, 1.021], [50, 0.993], [52, 0.84], [55, 0.758], [60, 0.799], [65, 0.855], [67, 0.876], [70, 0.947], [75, 1.064], [80, 0.932], [90, 0.986], [95, 1.047], [100, 0.843], [115, 0.897], [130, 0.955], [145, 0.949], [160, 1.049], [175, 1.012], [182, 0.853], [190, 0.828], [205, 0.914], [220, 0.931], [235, 1.044], [248, 1.049]];
+  function allyTrim(L) {
+    var T = ALLY_TRIM; if (L <= T[0][0]) return T[0][1];
+    for (var i = 1; i < T.length; i++) if (L <= T[i][0]) { var a = T[i - 1], b = T[i]; return a[1] + (b[1] - a[1]) * (L - a[0]) / (b[0] - a[0]); }
+    return T[T.length - 1][1];
+  }
   function addAllyXp(s, id, amt, out) {
     var a = s.allies[id]; if (!a) return;
     if (a.peak && a.lvl < a.peak && amt > 0) amt = Math.round(amt * CATCHUP);
+    if (amt > 0) amt = Math.max(1, Math.round(amt * allyTrim(a.lvl)));
     if (hooks.allyXpMult && amt > 0) { try { amt = Math.round(amt * hooks.allyXpMult(s)); } catch (e) { } } // v8.1: Binder crests count for Mythos too
     ensureAlly(a);
     var before = a.lvl, cap = LVL_CAP[a.stage | 0] || MAX_ALLY_LVL, banked = 0;
