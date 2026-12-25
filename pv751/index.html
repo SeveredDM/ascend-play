@@ -179,6 +179,7 @@ window.__ASCEND_TEST__ = true;
     if (k === 'town') { var tn0 = 'veyl'; try { A.enterTown(tn0); } catch (e) { } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(window.__mapMeasure, 900); return; }
     if (k === 'raid') { A.startBattleUi(E.startRaid(S)); return; }
     if (k.indexOf('cine') === 0) { var cid = k.split('.')[1] || 'aeris'; S.cineSeen = S.cineSeen || {}; S.cineSeen[cid] = 1; A.ACTIONS.legcine(cid); return; }
+    if (k.indexOf('heroskills.') === 0) { A.ui.tab = 'hero'; A.ui.hview = 'status'; A.ui.allSkills = k.split('.')[1] === 'open'; A.render(); setTimeout(function () { var m = document.querySelector('#main'), ps = [].slice.call(document.querySelectorAll('.panel')).filter(function (x) { return /\[ Skills \]/.test(x.textContent); })[0]; if (m && ps) m.scrollTop = ps.offsetTop - 8 + (k.split('.')[2] ? +k.split('.')[2] : 0); }, 300); return; }
     if (k.indexOf('v.') === 0) { var parts = k.split('.'); A.ui.tab = parts[1]; for (var pi = 2; pi + 1 < parts.length; pi += 2) A.ui[parts[pi]] = parts[pi + 1]; A.render(); return; }
     if (k === 'fin') { Object.keys(S.allies).forEach(function (id) { S.allies[id].bond = 8; }); var rf = E.startWild(S, {}); rf.battle.surge = 100; A.startBattleUi(rf); return; }
     if (k === 'setup') { S.settings.resetHour = 6; if (E.setResetHour) E.setResetHour(6); var mk = function (id, t, rk, o) { var q = { id: id, title: t, note: '', rank: rk, type: 'daily', days: [], stat: 'VIT', remind: '', timer: 0, timerEnd: 0, steps: 0, streakStat: '', qs: { count: 0, last: '', best: 0 }, lastDone: '', done: false, created: Date.now(), source: 'app', undo: null }; for (var x in o) q[x] = o[x]; return q; }; S.quests = [mk('t1', 'Water the plants', 'E', { timer: 5, remind: '10:00', stat: 'VIT' }), mk('t2', 'Walk 8,000 steps', 'C', { steps: 8000, stat: 'AGI', type: 'weekly', days: [1, 2, 3, 4, 5] }), mk('t3', 'Practice guitar', 'D', { remind: '18:30', stat: 'INT', streakStat: 'INT' }), mk('t4', 'Drink 8 glasses of water', 'E', {}), mk('t5', 'Stretch for 10 minutes', 'D', { stat: 'AGI' }), mk('t6', 'Read 10 pages', 'D', { stat: 'INT' }), mk('t7', 'Tidy the desk', 'E', { type: 'weekly', days: [2, 4] }), mk('t8', 'Call the bank back', 'D', { type: 'once', stat: 'PER' })]; S.quests[3].lastDone = E.dayKey(); S.event = null; A.ui.tab = 'quests'; A.render(); return; }
@@ -197,7 +198,7 @@ window.__ASCEND_TEST__ = true;
   }
 })();
 </script>
-<link rel="stylesheet" href="pv751/style.css?v=24486">
+<link rel="stylesheet" href="pv751/style.css?v=24708">
 </head>
 <body>
 <div id="app">
