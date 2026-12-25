@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>layout check</title><meta name="robots" content="noindex">
+<style>body{background:#111;color:#ddd;font:12px monospace;margin:6px} iframe{border:1px solid #444;margin:2px;transform-origin:0 0} #out{white-space:pre-wrap}</style></head>
+<body><div id="out">running</div><div id="fr"></div>
+<script>
+var cases = (location.hash.slice(1) || 'bt.1.n.1,bt.2.n.2,bt.3.n.2,bt.3.n.2.long,bt.1.b.2,bt.1.raid.2,bt.1.duel.2,bt.3.n.0').split(',');
+var sizes = [[360, 780], [412, 892], [412, 820], [320, 568]], jobs = [], res = [], out = document.getElementById('out');
+cases.forEach(function (c) { sizes.forEach(function (s) { jobs.push([c, s]); }); });
+var r = Math.floor(Math.random() * 1e6);
+(function next() {
+  if (!jobs.length) { out.textContent = 'DONE ' + res.filter(function (x) { return x.bad.length; }).length + ' cases with overlaps\n' + res.map(function (x) { return x.c + ' ' + x.size + ' ' + (x.bad.length ? 'BAD ' + x.bad.join('; ') : 'ok (' + x.n + ' boxes)'); }).join('\n'); return; }
+  var j = jobs.shift(), f = document.createElement('iframe'); f.width = j[1][0]; f.height = j[1][1];
+  f.src = 'index.html?r=' + r + '#' + j[0];
+  document.getElementById('fr').innerHTML = ''; document.getElementById('fr').appendChild(f);
+  var t0 = Date.now(), iv = setInterval(function () {
+    var w = f.contentWindow, m = w && w.__mres;
+    if (m || Date.now() - t0 > 25000) { clearInterval(iv); res.push({ c: j[0], size: m ? m.size : j[1].join('x'), n: m ? m.n : 0, bad: m ? m.bad : ['no result'] }); out.textContent = 'running ' + res.length; next(); }
+  }, 400);
+})();
+</script></body></html>

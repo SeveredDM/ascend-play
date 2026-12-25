@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Ascend preview</title><meta name="robots" content="noindex">
+<meta name="claude:search" content="Ascend is a fantasy role-playing game about binding creatures called Mythos, clearing Gates and growing a hero by finishing daily quests. Players walk a tile-map world, fight turn-based battles, catch Mythos with seals and evolve them. It looks like a classic handheld monster-taming RPG with painted creature art.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ascend">
+<meta name="theme-color" content="#060a16">
+<script>window.ASCEND_WEB = true;</script>
+<script>
+window.__ASCEND_TEST__ = true;
+(function () {
+  var P = 'pv751_', g = Storage.prototype.getItem, s = Storage.prototype.setItem, r = Storage.prototype.removeItem;
+  Storage.prototype.getItem = function (k) { return g.call(this, P + k); };
+  Storage.prototype.setItem = function (k, v) { return s.call(this, P + k, v); };
+  Storage.prototype.removeItem = function (k) { return r.call(this, P + k); };
+  var x = new XMLHttpRequest(); x.open('GET', 'pv751/state.json?' + Date.now(), false); x.send(); s.call(localStorage, P + 'ascendWeb1', x.responseText);
+  window.__dbg = [];
+  (function () { var ow = console.warn, oe = console.error; function put(t) { window.__dbg.push(t); var d = document.getElementById('__dbgbox'); if (!d && document.body && /dbg=1/.test(location.search + (function () { try { return parent.location.search; } catch (e) { return ''; } })())) { d = document.createElement('div'); d.id = '__dbgbox'; d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#000c;color:#ff0;font:10px monospace;max-height:40%;overflow:auto;white-space:pre-wrap'; document.body.appendChild(d); } if (d) d.textContent = window.__dbg.slice(-12).join('\n'); }
+    console.warn = function () { put('W ' + [].slice.call(arguments).join(' ')); ow.apply(console, arguments); };
+    console.error = function () { put('E ' + [].slice.call(arguments).join(' ')); oe.apply(console, arguments); };
+    window.addEventListener('error', function (e) { put('X ' + e.message + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
+    window.addEventListener('unhandledrejection', function (e) { put('R ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
+  })();
+  var iv = setInterval(function () { if (!window.__ascend || !window.Engine || document.getElementById('boot')) return; clearInterval(iv); setTimeout(go, 2200); }, 300);
+  // v7.6.1: measures every label, bar, card and creature on the battle screen and lists any overlap
+  window.__measure = function () {
+    function R(el) { var r = el.getBoundingClientRect(); return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }; }
+    function ov(a, b) { var w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0); return w > 1 && h > 1 ? Math.round(w) + 'x' + Math.round(h) : null; }
+    var items = [], Q = function (sel, kind) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { var r = R(el); if (r.x1 - r.x0 < 1 || r.y1 - r.y0 < 1) return; var u = el.closest('[data-u]'); items.push({ k: kind, u: u ? u.getAttribute('data-u') : '-', r: r }); }); };
+    Q('.battle .stage .unit .uinfo', 'label'); Q('.battle .stage .unit .uinfo .intent', 'intent'); Q('.battle .stage .unit:not(.hcard-u) .spr img', 'sprite'); Q('.battle .stage .hcard', 'card'); Q('.battle .b-log', 'log'); Q('.battle .b-top', 'top'); Q('.battle .b-bossbar > *', 'bossbar');
+    var vw = innerWidth, sc = document.querySelector('.b-scene').getBoundingClientRect(), bad = [];
+    items.forEach(function (a, i) {
+      if ((a.k === 'label' || a.k === 'card' || a.k === 'intent' || a.k === 'sprite') && (a.r.x0 < sc.left - 1 || a.r.x1 > sc.right + 1 || a.r.y0 < sc.top - 1 || a.r.y1 > sc.bottom + 1)) bad.push(a.k + ' ' + a.u + ' leaves the scene');
+      for (var j = i + 1; j < items.length; j++) {
+        var b = items[j]; if (a.u === b.u && a.u !== '-') continue; if (a.k === 'intent' || b.k === 'intent') { if (!(a.k === 'label' || b.k === 'label' || a.k === 'sprite' || b.k === 'sprite')) continue; }
+        var lab = a.k === 'label' || b.k === 'label' || a.k === 'card' || b.k === 'card', spr = a.k === 'sprite' && b.k === 'sprite', fixed = a.k === 'sprite' && /log|top|bossbar/.test(b.k) || b.k === 'sprite' && /log|top|bossbar/.test(a.k);
+        if (!lab && !spr && !fixed) continue;
+        var o = ov(a.r, b.r); if (o) bad.push(a.k + ' ' + a.u + ' / ' + b.k + ' ' + b.u + ' ' + o);
+      }
+    });
+    var out = { size: vw + 'x' + innerHeight, n: items.length, bad: bad };
+    var d = document.getElementById('mres') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'mres' }));
+    d.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;font:10px monospace;color:#0f0;background:#000a;max-width:100%;white-space:pre-wrap;pointer-events:none;display:' + (location.search.indexOf('show') >= 0 ? 'block' : 'none');
+    d.textContent = JSON.stringify(out); window.__mres = out; return out;
+  };
+  // v7.7.1: map pages. The whole D-pad must be on screen and above the tab bar the moment the page opens, with no scrolling.
+  window.__mapMeasure = function () {
+    var bad = [], pad = document.querySelector('.mdpad'), nav = document.getElementById('nav'), main = document.getElementById('main');
+    if (!pad) bad.push('no D-pad');
+    else {
+      var r = pad.getBoundingClientRect(), nt = nav ? nav.getBoundingClientRect().top : innerHeight;
+      if (r.bottom > nt + 0.5) bad.push('D-pad bottom ' + Math.round(r.bottom) + ' under the tab bar at ' + Math.round(nt));
+      if (r.top < 0 || r.left < 0 || r.right > innerWidth) bad.push('D-pad leaves the screen');
+      if (main && main.scrollTop > 0) bad.push('page opened scrolled');
+      Array.prototype.forEach.call(document.querySelectorAll('.mdpad .btn'), function (b) { var q = b.getBoundingClientRect(); if (q.height < 30 || q.width < 30) bad.push('arrow too small'); });
+    }
+    var mv = document.querySelector('#mapview, #twview, #dtview'); if (mv && mv.getBoundingClientRect().height < 200) bad.push('map too short');
+    Array.prototype.forEach.call(document.querySelectorAll('.qlogbtn, .partybtn'), function () { });
+    var q1 = document.querySelector('.qlogbtn'), p1 = document.querySelector('.partybtn');
+    if (q1 && p1) { var a1 = q1.getBoundingClientRect(), b1 = p1.getBoundingClientRect(); if (b1.top - a1.bottom < 3) bad.push('Quest log and Party touch'); }
+    var hn = document.querySelector('.hdr-name .n'), hl = document.querySelector('.hdr-name .l');
+    [hn, hl].forEach(function (el) { if (el && el.scrollWidth > el.clientWidth + 1) bad.push('header ' + (el === hn ? 'name' : 'level') + ' cut off'); });
+    var out = { size: innerWidth + 'x' + innerHeight, n: 1, bad: bad }; window.__mres = out; return out;
+  };
+  function closeEvents() { var n = 0, iv2 = setInterval(function () { Array.prototype.forEach.call(document.querySelectorAll('.sysmsg .btn, .sysmsg button'), function (b) { try { b.click(); } catch (e) { } }); if (++n > 40) clearInterval(iv2); }, 250); }
+  function go() {
+    closeEvents();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-x=no], .modal .close'), function (b) { try { b.click(); } catch (e) { } });
+    var A = window.__ascend, E = window.Engine, I = E._i, S = A.S(), k = (location.hash || '#wild').slice(1);
+    S.settings.timed = false; S.settings.autoBattle = false;
+    if (k === 'wild3') { var r3 = E.startWild(S, {}); var en = r3.battle.enemies; var spr = ['m0_0', 'm1_0', 'm3_1', 'm2_0'];
+      while (en.length < 3) { var c = JSON.parse(JSON.stringify(en[0])); c.name = ['Cave Fang', 'Ember Imp', 'Marsh Hound'][en.length]; c.sprite = spr[en.length]; en.push(c); }
+      A.startBattleUi(r3); return; }
+    if (k.indexOf('binder.') === 0) { // v8.0: binder.<id>.<scene|fight|panel>
+      var bq = k.split('.'), bst = E.binderState(S); S.player.energy = 99; S.needStarter = false;
+      ['mossling', 'cinderpup', 'glimmerfly'].forEach(function (id) { S.allies[id] = S.allies[id] || { lvl: 8, xp: 0, battles: 0, kills: 0 }; });
+      if (bq[2] === 'panel') { bst.met = { kael: 2, brynn: 4, torvald: 1 }; bst.crest = { kael: 2, brynn: 4, torvald: 1 }; S.player.lseals = 2; A.ui.tab = 'journey'; A.ui.jview = 'goals'; A.render(); return; }
+      var br = E.startWild(S, { kind: 'pack', region: 1, zid: 0, binder: bq[1] });
+      if (bq[2] === 'fight') br.sceneDone = 1;
+      A.startBattleUi(br);
+      if (bq[2] === 'scene') setTimeout(function () { var c = document.querySelector('.cs'); if (c) { c.click(); setTimeout(function () { c.click(); c.click(); }, 300); } }, 900);
+      return;
+    }
+    if (k.indexOf('sealthrow.') === 0) { // v7.9: freeze the seal throw at a moment: sealthrow.<ok|fail>.<ms after the throw>
+      var sq = k.split('.'), sok = sq[1] === 'ok', sms = +sq[2] || 0; S.settings.battleSpeed = 1; S.player.seals = 9;
+      var rs = E.startWild(S, {}); rs.battle.enemies.forEach(function (e) { e.hp = 1; e.alpha = false; }); A.startBattleUi(rs);
+      var ready = function (cb) { var t0 = Date.now(); (function poll() { var bt = document.querySelector('[data-b=attack]'); if (bt && !document.querySelector('.b-wait') || Date.now() - t0 > 15000) setTimeout(cb, 400); else setTimeout(poll, 100); })(); };
+      ready(function () { E.setRng(function () { return sok ? 0.001 : 0.999; });
+        A.battleAction('catch'); setTimeout(function () { E.setRng(Math.random); }, 50);
+        setTimeout(function () { setInterval(function () { (document.getAnimations ? document.getAnimations() : []).forEach(function (a) { a.pause(); }); }, 15); Element.prototype.remove = function () { }; window.__frozen = 1; setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll('.fx'), function (f) { var cs = getComputedStyle(f); console.warn(f.className, cs.opacity, cs.width, cs.left, cs.top, cs.transform.slice(0, 60), (document.getAnimations ? f.getAnimations().length : -1)); }); }, 60); }, sms);
+      });
+      return;
+    }
+    if (k === 'wild' || k === 'res') {
+      var r = E.startWild(S, {}); A.startBattleUi(r);
+      if (k === 'res') setTimeout(function () { A.ui.battle.enemies.forEach(function (e) { e.hp = 1; }); var n = 0; (function hit() { if (!A.ui.battle || A.ui.battle.over || n++ > 6) return; A.battleAction('attack').then(function () { setTimeout(hit, 300); }); })(); }, 600);
+      return;
+    }
+    if (k.indexOf('bt.') === 0) { // v7.6.1 layout cases: bt.<foes>.<n|b|raid|duel>.<allies>[.long]
+      var q = k.split('.'), nE = +q[1] || 1, kind = q[2] || 'n', nA = +q[3], lng = q[4] === 'long';
+      var bb;
+      if (kind === 'raid') bb = E.startRaid(S).battle;
+      else if (kind === 'duel') { var Ld = I.plv(S), ed = I.enemyUnit('Garrick Ashblade', Ld + 2, true, 'v:garrick', 'fire'); bb = I.newBattle(S, I.derived(S), { gate: 3, waves: 1, enemies: [ed], title: 'Duel: Garrick Ashblade', visitor: 'garrick' }); bb.wave = 0; }
+      else {
+        var gi2 = +(location.search.match(/g=(\d+)/) || [0, kind === 'b' ? 5 : 3])[1], g2 = E.GATES[gi2];
+        bb = I.newBattle(S, I.derived(S), { gate: gi2, waves: 3, enemies: I.makeWave(g2, kind === 'b' ? 2 : 0, false), title: lng ? 'Wild Thunderhead Matriarch \u00B7 The Glass Fields of Ironroot' : g2.name });
+        bb.wave = kind === 'b' ? 2 : 0;
+        if (kind === 'b') { bb.dboss = true; bb.enemies[0].boss = true; bb.enemies[0].hp = Math.round(bb.enemies[0].maxHp * 0.45); bb.enemies[0].intent = 'sweep'; }
+        else { var en2 = bb.enemies; while (en2.length < nE) { var c2 = I.enemyUnit(g2.minions[en2.length % g2.minions.length], en2[0].lvl, false, 'm' + gi2 + '_' + (en2.length % g2.minions.length), g2.el); en2.push(c2); } en2.length = nE; }
+      }
+      if (nA >= 0) bb.allies = bb.allies.slice(0, nA);
+      bb.enemies.forEach(function (e, i) { e.intent = ['atk', 'heavy', 'status'][i % 3]; if (lng) { e.name = ['Kestaranthe the Stormbound Alpha', 'Grummenoth of the Deep Burrow', 'Zippelmaranthe'][i % 3]; e.burn = 2; e.poison = 2; e.shock = 1; e.weak = 1; } });
+      if (lng) { bb.st = bb.st || {}; bb.burn = 2; bb.poison = 2; }
+      A.startBattleUi({ battle: bb });
+      setTimeout(function () { window.__measure && window.__measure(); }, 1800);
+      return;
+    }
+    if (k === 'party') { var P2 = E.ensureParty(S); P2.ids = P2.ids.slice(0, 3); A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(function () { A.ACTIONS.partyview(); }, 300); return; }
+    if (k === 'bondmood' || k === 'bondres') { S.bondDay = null; A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(function () { A.ACTIONS.partyview(); setTimeout(function () { var bt = document.querySelector('[data-x=bond]'); if (bt) bt.click(); if (k === 'bondres') setTimeout(function () { var rb = document.querySelectorAll('[data-r]'); if (rb[0]) rb[0].click(); }, 300); }, 300); }, 300); return; }
+    if (k === 'status') { A.ui.tab = 'hero'; A.render(); return; }
+    if (k === 'map') { A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(window.__mapMeasure, 900); return; }
+    if (k.indexOf('seedmap.') === 0) { var sm = +k.split('.')[1]; var w1 = E.worldEnsure(S); w1.seed = sm; E.worldApplySeed(sm); w1.fog = '~' + '/'.repeat(12800); w1._fs = null; E.WORLD.regions.forEach(function (r) { w1.seen[r.id] = 1; }); A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); try { A.ACTIONS.worldmap(); } catch (e) { console.log('wm', e); } return; }
+    if (k.indexOf('freshui') === 0) { A.ACTIONS.reset(); return; }
+    if (k.indexOf('seedat.') === 0) { var sp = k.split('.'); var ww0 = E.worldEnsure(S); ww0.seed = +sp[1]; E.worldApplySeed(+sp[1]); ww0.x = +sp[2]; ww0.y = +sp[3]; S.tw = null; if (!E.worldWalkable(ww0.x, ww0.y, S)) { var found = false; for (var rr = 1; rr < 30 && !found; rr++) for (var dy = -rr; dy <= rr && !found; dy++) for (var dx = -rr; dx <= rr && !found; dx++) if (E.worldWalkable(+sp[2] + dx, +sp[3] + dy, S)) { ww0.x = +sp[2] + dx; ww0.y = +sp[3] + dy; found = true; } } try { E.worldReveal(S, 8); } catch (e) { } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); return; }
+    if (k.indexOf('mapat.') === 0) { var mp = k.split('.'); var ww = E.worldEnsure(S); ww.x = +mp[1]; ww.y = +mp[2]; S.tw = null; try { E.worldReveal(S, 8); } catch (e) { } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(window.__mapMeasure, 900); return; }
+    if (k.indexOf('gaterun.') === 0) { var gr = +k.split('.')[1] || 0; S.player.energy = 999; A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); try { A.startDungeonUi(E.startDungeon(S, gr, false)); } catch (e) { console.log('gaterun', e); } return; }
+    if (k.indexOf('dunshow.') === 0) { // v7.8.2: a Gate map, fully seen; .1 opens the hidden room and stands you at its crack
+      var dp = k.split('.'), dg = +dp[1] || 0, wantV = dp[2] === '1' || dp[2] === '2', sd = 0;
+      for (var si = 1; si < 400; si++) { var sd0 = si * 101 + dg * 7; var cv0 = E.dungeonGenerate(dg, false, sd0, false, null); if (!wantV || cv0.vault) { sd = sd0; break; } }
+      S.dungeon = null; S.player.energy = 999; S.dungeon = E.dungeonNewRun(S, dg, false, sd, {});
+      var run = S.dungeon, cv1 = E.dungeonGenerate(dg, false, sd, false, null); run.fog = new Array(Math.ceil(cv1.W * cv1.H / 4) + 1).join('f');
+      if (wantV && cv1.vault) { var co = cv1.objs.filter(function (o) { return o.t === 'crack'; })[0]; run.taken[co.id] = 1; run.x = cv1.vault.from[0]; run.y = cv1.vault.from[1]; }
+      else if (dp[2] === '2' && cv1.vault) { run.x = cv1.vault.from[0]; run.y = cv1.vault.from[1]; run.fog = new Array(Math.ceil(cv1.W * cv1.H / 4) + 1).join('0'); for (var ry = -4; ry <= 4; ry++) for (var rx = -4; rx <= 4; rx++) { } }
+      A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); try { A.startDungeonUi({ dungeon: run }); } catch (e) { console.log('dunshow', e); }
+      if (dp[2] === '2') setTimeout(function () { E.dungeonStep(S, 0, 0); }, 10);
+      return;
+    }
+    if (k.indexOf('out.') === 0) { // v7.8.2: stand on a place: out.<kind>.<region>[.rod]
+      var op = k.split('.'), okind = op[1], oreg = +op[2] || 1; S.fish = S.fish || {}; S.fish.rod = op[3] ? +op[3] : 2; S.fish.fresh = 3; S.fish.n = 12;
+      var oo = E.outsPlace().filter(function (o) { return o.kind === okind && o.region === oreg; })[0];
+      var ww2 = E.worldEnsure(S); S.tw = null;
+      // stand beside it and walk into it, as a player would: the hero stops on the next tile, facing the place
+      if (oo) { var DD = [[-1, 0], [1, 0], [0, 1], [0, -1]], f0 = null; DD.forEach(function (d) { if (!f0 && E.worldWalkable(oo.x + d[0], oo.y + d[1], S) && !E.worldMark(oo.x + d[0], oo.y + d[1])) f0 = d; }); if (f0) { ww2.x = oo.x + f0[0]; ww2.y = oo.y + f0[1]; } else { ww2.x = oo.x; ww2.y = oo.y; } }
+      try { E.worldReveal(S, 10); } catch (e) { }
+      A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); if (oo && f0) setTimeout(function () { A.ACTIONS.mv(-f0[0] + ',' + -f0[1]); }, 150); return;
+    }
+    if (k.indexOf('catch.') === 0) { // v7.8.2: the catch screen: catch.<region>.<fish|prized|treasure|bite|junk>
+      var cp = k.split('.'), creg = +cp[1] || 1, ck = cp[2] || 'fish'; S.fish = S.fish || {}; S.fish.rod = 2; S.fish.fresh = 4; S.player.energy = 99;
+      var cs = E.outsPlace().filter(function (o) { return o.kind === 'fish' && o.region === creg; })[0], ww3 = E.worldEnsure(S); S.tw = null; if (cs) { ww3.x = cs.x; ww3.y = cs.y; }
+      // a real cast from the engine (state put back between tries), so the numbers and words are the game's own
+      var want = function (r) { return ck === 'prized' ? r.kind === 'fish' && r.rank === 'prized' : ck === 'fish' ? r.kind === 'fish' && r.rank === 'uncommon' : ck === 'treasure' ? r.kind === 'treasure' && !!r.item : r.kind === ck; };
+      var keep = JSON.stringify(S), res = null;
+      for (var ti = 0; ti < 4000 && !res; ti++) { var rr = E.fishCast(S, { region: creg, x: ww3.x, y: ww3.y }); if (rr && !rr.error && want(rr)) res = rr; else { var back = JSON.parse(keep); Object.keys(back).forEach(function (kk) { S[kk] = back[kk]; }); } }
+      res = res || { kind: 'junk', what: 'an old boot', cr: 2, events: [] }; console.log('catch case', JSON.stringify({ kind: res.kind, name: res.name, rank: res.rank, cr: res.cr, xp: res.xp, what: res.what, item: res.item && res.item.name }));
+      var u0 = E.useOut; E.useOut = function () { E.useOut = u0; return res; };
+      A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(function () { A.ACTIONS.outuse(); }, 200); return;
+    }
+    if (k === 'fishlog') { S.fish = { rod: 2, n: 40, fresh: 2, log: {}, best: {}, ranks: {} }; ['Brook Minnow', 'Clover Perch', 'Goldfin Dace', 'Reed Pike', 'Slushgill', 'Tidecod', 'Wreck Grouper'].forEach(function (n, i) { S.fish.log[n] = 3 + i; S.fish.best[n] = 20 + i * 9; }); A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(function () { A.ACTIONS.fishlog(); }, 200); return; }
+    if (k.indexOf('angler.') === 0) { var ap = k.split('.'), at = ap[1], aid = ap[2]; S.fish = S.fish || {}; if (ap[3] === 'active') { S.fish.rod = 0; S.fish.pole = { wins0: 0, willow: true }; } else if (ap[3]) S.fish.rod = +ap[3]; try { A.enterTown(at); } catch (e) { } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(function () { A.ACTIONS.tperson(at + '/' + aid); }, 300); return; }
+    if (k.indexOf('centre.') === 0) { var ct = k.split('.')[1]; try { A.enterTown(ct); } catch (e) { } A.ui.tab = 'hunt'; A.ui.hview = 'map'; var cm0 = window.TOWNMAPS[ct]; A.render(); setTimeout(function () { var c0 = (cm0.counters || []).filter(function (c) { return c.act === 'centre'; })[0]; if (c0) { S.tw.x = c0.x; S.tw.y = c0.y + 2; A.render(); setTimeout(function () { A.ACTIONS.twtalk(c0.x + ',' + c0.y); }, 300); } }, 300); return; }
+    if (k === 'riftrun') { S.player.energy = 999; try { if (E.rollRift) E.rollRift(S, Date.now(), true); A.startBattleUi(E.startRift(S, Date.now())); } catch (e) { console.log('rift', e); } return; }
+    if (k.indexOf('smith.') === 0) { // v7.8.3: smith.<town>.<stock|upgrade|enchant|requests|req2|room>[.level]
+      var smp = k.split('.'), stn = smp[1], stb = smp[2] || 'stock'; S.player.level = +smp[3] || Math.max(S.player.level, 40); S.player.crystals = 99999; S.player.shards = 9999;
+      try { A.enterTown(stn); } catch (e) { }
+      var sd = (window.TOWNMAPS[stn].doors || []).filter(function (d) { return d.kind === 'smith'; })[0];
+      S.tw = { map: stn + ':smith', x: 5, y: 4, dir: 'up', back: [sd.x, sd.y + 1], door: 'm' };
+      if (stb === 'req2') { E.smithReqTake(S, stn); S.smith.parts[stn] = 2; stb = 'requests'; }
+      if (stb === 'enchant' || stb === 'upgrade') { var w0 = E.equipped(S, 'weapon'); if (w0) { w0.plus = 15; } }
+      A.ui.tab = 'hunt'; A.ui.smithTown = stn; A.ui.smithTab = stb; A.ui.hview = stb === 'room' ? 'map' : 'smith'; A.render(); return;
+    }
+    if (k.indexOf('townxy.') === 0) { var tp = k.split('.'); try { A.enterTown(tp[1]); } catch (e) { } if (S.tw) { S.tw.x = +tp[2]; S.tw.y = +tp[3]; } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); return; }
+    if (k.indexOf('townat.') === 0) { try { A.enterTown(k.split('.')[1]); } catch (e) { } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); return; }
+    if (k === 'town') { var tn0 = 'veyl'; try { A.enterTown(tn0); } catch (e) { } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(window.__mapMeasure, 900); return; }
+    if (k === 'raid') { A.startBattleUi(E.startRaid(S)); return; }
+    if (k.indexOf('cine') === 0) { var cid = k.split('.')[1] || 'aeris'; S.cineSeen = S.cineSeen || {}; S.cineSeen[cid] = 1; A.ACTIONS.legcine(cid); return; }
+    if (k.indexOf('v.') === 0) { var parts = k.split('.'); A.ui.tab = parts[1]; for (var pi = 2; pi + 1 < parts.length; pi += 2) A.ui[parts[pi]] = parts[pi + 1]; A.render(); return; }
+    if (k === 'fin') { Object.keys(S.allies).forEach(function (id) { S.allies[id].bond = 8; }); var rf = E.startWild(S, {}); rf.battle.surge = 100; A.startBattleUi(rf); return; }
+    if (k === 'setup') { S.settings.resetHour = 6; if (E.setResetHour) E.setResetHour(6); var mk = function (id, t, rk, o) { var q = { id: id, title: t, note: '', rank: rk, type: 'daily', days: [], stat: 'VIT', remind: '', timer: 0, timerEnd: 0, steps: 0, streakStat: '', qs: { count: 0, last: '', best: 0 }, lastDone: '', done: false, created: Date.now(), source: 'app', undo: null }; for (var x in o) q[x] = o[x]; return q; }; S.quests = [mk('t1', 'Water the plants', 'E', { timer: 5, remind: '10:00', stat: 'VIT' }), mk('t2', 'Walk 8,000 steps', 'C', { steps: 8000, stat: 'AGI', type: 'weekly', days: [1, 2, 3, 4, 5] }), mk('t3', 'Practice guitar', 'D', { remind: '18:30', stat: 'INT', streakStat: 'INT' }), mk('t4', 'Drink 8 glasses of water', 'E', {}), mk('t5', 'Stretch for 10 minutes', 'D', { stat: 'AGI' }), mk('t6', 'Read 10 pages', 'D', { stat: 'INT' }), mk('t7', 'Tidy the desk', 'E', { type: 'weekly', days: [2, 4] }), mk('t8', 'Call the bank back', 'D', { type: 'once', stat: 'PER' })]; S.quests[3].lastDone = E.dayKey(); S.event = null; A.ui.tab = 'quests'; A.render(); return; }
+      if (k === 'tower') { S.tower = { best: 24, day: E.dayKey(), used: 1 }; A.ui.tab = 'hunt'; A.ui.hview = 'arena'; A.render(); return; }
+    if (k === 'duel') {
+      var L = I.plv(S), e = I.enemyUnit('Garrick Ashblade', L + 2, true, 'v:garrick', 'fire');
+      var bd = I.newBattle(S, I.derived(S), { gate: 3, waves: 1, enemies: [e], title: 'Duel: Garrick Ashblade', visitor: 'garrick' }); bd.wave = 0;
+      A.startBattleUi({ battle: bd }); return;
+    }
+    var gi = +(location.search.match(/g=(\d+)/) || [0, k === 'boss' ? 4 : 3])[1], gt = E.GATES[gi];
+    var b = I.newBattle(S, I.derived(S), { gate: gi, waves: 3, enemies: I.makeWave(gt, k === 'boss' ? 2 : 0, false), title: gt.name });
+    b.wave = k === 'boss' ? 2 : 0;
+    if (k === 'boss') { b.dboss = true; var bo = b.enemies.filter(function (e) { return e.boss; })[0] || b.enemies[0]; bo.boss = true; bo.hp = Math.round(bo.maxHp * 0.45); bo.phase = 2; bo.intent = 'sweep'; bo.brk = 55; }
+    else { b.droom = 1; b.enemies[0].brk = 70; }
+    A.startBattleUi({ battle: b });
+  }
+})();
+</script>
+<link rel="stylesheet" href="pv751/style.css?v=19992">
+</head>
+<body>
+<div id="app">
+  <header class="hdr" id="hdr"></header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="layer"></div>
+<div id="boot" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#060a16;color:#cfe2ff;font:600 16px system-ui,sans-serif;z-index:9999">
+<div style="font-size:30px;letter-spacing:2px;color:#fff">ASCEND</div><div id="bootmsg">Loading the Mythos...</div>
+<div style="width:220px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden"><i id="bootbar" style="display:block;height:100%;width:0;background:#3fb8ff"></i></div></div>
+<script>
+(function () {
+  var PACKS = ["mythos/pack_00.js?v=f94a268ee6", "mythos/pack_01.js?v=2140443db8", "mythos/pack_02.js?v=6e2c03e0df", "mythos/pack_03.js?v=f4023bbcdc", "mythos/pack_04.js?v=1182eec3bf", "mythos/pack_05.js?v=9edf68fb56", "mythos/pack_06.js?v=a1c754ffd6", "mythos/pack_07.js?v=0a6f2b4c43", "mythos/pack_08.js?v=faa32fefd9", "mythos/pack_09.js?v=ebf4ebc669", "mythos/pack_10.js?v=4cbc2e7aed", "mythos/pack_11.js?v=8a1201bef4", "mythos/pack_12.js?v=319a29eb4d", "mythos/pack_13.js?v=b2060bc28e", "mythos/pack_14.js?v=6a13f322f3", "mythos/pack_15.js?v=d391bcf7a9", "mythos/pack_16.js?v=cbb3373da5", "mythos/pack_17.js?v=f6e9fa42e2", "mythos/pack_18.js?v=8c8b4eeaa7", "mythos/pack_19.js?v=ec605ae865", "mythos/pack_20.js?v=cdd601d438", "mythos/pack_21.js?v=7e9158037b", "mythos/pack_22.js?v=11051b5a53", "mythos/pack_23.js?v=af76433cdd", "mythos/pack_24.js?v=8885d7161b", "mythos/pack_25.js?v=a53754ebbf", "mythos/pack_26.js?v=976650d0ce", "mythos/pack_27.js?v=be07a8fd88", "mythos/pack_28.js?v=549a0f0ca1"], SCRIPTS = ["pv751/engine.js?v=4700906427", "pv751/story.js?v=4c9d4c07af", "pv751/branches.js?v=bac86a06ff", "pv751/branchart.js?v=20b2ea8f02", "pv751/classes.js?v=4272d30f51", "pv751/map.js?v=6decf48508", "pv751/worldgen.js?v=c69efd47c1", "pv751/worldart.js?v=fa76611f22", "pv751/lands.js?v=90d7977467", "pv751/world.js?v=c657988c5a", "pv751/abilities.js?v=314413d8ef", "pv751/dungeon.js?v=111185d63c", "pv751/shop.js?v=ae3ca2759e", "pv751/extras.js?v=8b2dca0502", "pv751/bounties.js?v=04ffe749c4", "pv751/raids.js?v=b505d826fd", "pv751/town.js?v=1f8125d3a0", "pv751/guild.js?v=64abba3be7", "pv751/guildhouse.js?v=af3dedef7d", "pv751/gates7.js?v=ceea74a33c", "pv751/outdoors.js?v=a80fdf66ef", "pv751/smiths.js?v=291752af8f", "pv751/folk7.js?v=01c3faba10", "pv751/legends.js?v=64557c4673", "pv751/pvp.js?v=d8f709b195", "pv751/errands.js?v=1e5eb969e2", "pv751/secrets.js?v=a8c17670d2", "pv751/binders.js?v=9d28d557b1", "pv751/art.js?v=09246b5193", "pv751/sprites.js?v=6bab2d858e", "pv751/icons.js?v=a6f3478258", "pv751/art3.js?v=1e0c5e7f73", "pv751/lore.js?v=8f45a9b2b3", "pv751/worldlore.js?v=7775333548", "pv751/mythos300.js?v=9c97f2aa9e", "pv751/finale.js?v=72531de900", "pv751/tower.js?v=534a42109d", "pv751/scenes.js?v=e172f142ef", "pv751/sound.js?v=fa1044b377", "pv751/townmaps.js?v=8459a4f82d", "pv751/movefx.js?v=e9260d7dfa", "pv751/legendcine.js?v=9334f0fd7b", "pv751/names.js?v=539060d847", "pv751/gatefoes.js?v=670baa1669", "pv751/app.js?v=667eb487a2"], total = PACKS.length + SCRIPTS.length;
+  function bar(d) { document.getElementById('bootbar').style.width = (d / total * 100) + '%'; document.getElementById('bootmsg').textContent = d < PACKS.length ? 'Loading the Mythos... ' + d + ' of ' + PACKS.length : 'Starting...'; }
+  var all = PACKS.concat(SCRIPTS);
+  function next(i) {
+    bar(i);
+    if (i >= all.length) { var b = document.getElementById('boot'); if (b) b.remove(); return; }
+    var sc = document.createElement('script'); sc.src = all[i]; sc.async = false;
+    sc.onload = sc.onerror = function () { next(i + 1); };
+    document.body.appendChild(sc);
+  }
+  next(0);
+})();
+</script>
+</body>
+</html>
