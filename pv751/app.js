@@ -2310,7 +2310,7 @@
     }).join('');
     var left = L.length - met.length;
     if (left > 0) h += '<div class="muted small" style="margin-top:6px">' + left + ' more Binder' + (left === 1 ? ' is' : 's are') + ' out there somewhere.</div>';
-    h += '<div class="muted small" style="margin-top:6px">Each crest adds 0.25% XP. Lantern Seals: ' + (S.player.lseals | 0) + '.</div>';
+    h += '<div class="muted small" style="margin-top:6px">Each crest adds 0.25% XP for you and your Mythos. Lantern Seals: ' + (S.player.lseals | 0) + '.</div>';
     return h + '</div>';
   }
   ACTIONS.jview = function (v) { ui.jview = v; render(); $('#main').scrollTop = 0; };

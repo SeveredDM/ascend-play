@@ -205,7 +205,7 @@
       others = others.concat(mates(s, lead, els, reg, n));
       var seen = {}; seen[lead] = 1;
       others.forEach(function (id) { if (team.length < n && !seen[id]) { seen[id] = 1; team.push(mythUnit(id, Math.max(1, lv - 2 - Math.floor(rng() * 3)), 1, true)); } });
-      title = c.title + ' ' + c.name;
+      title = c.name; // the BINDER tag beside it says what this is
       who = { id: 'binder_' + c.id, name: c.name, color: c.color, place: reg ? reg.name : '', face: 'img/binders/' + c.id + '.webp' };
       lines = (B.met[c.id] | 0) >= 4 ? [['n', 'Back for more? Good. I am too.']] : c.meet[meeting];
     } else {
@@ -215,7 +215,7 @@
       var ids = mates(s, null, els, reg, n);
       team = ids.map(function (id, i) { return mythUnit(id, Math.max(1, lv - (i ? 1 + Math.floor(rng() * 2) : 0)), 1); });
       if (!team.length) team = [mythUnit('cinderpup', lv, 1)];
-      title = tt + ' ' + nm;
+      title = nm + ', ' + tt.toLowerCase();
       who = { id: 'binder_wander', name: nm, color: '#9aa4b8', place: reg ? reg.name : '', face: 'img/binders/wander.webp' };
       lines = [['n', ['Hey! Another Binder! You don\u2019t see many of us. Fancy a match?', 'Hold up, Binder. My partner\u2019s been itching for a real fight.', 'A Binder on this road? Let\u2019s see who trained harder.'][Math.floor(rng() * 3)]]];
     }
@@ -284,6 +284,8 @@
   function crestCount(s) { var c = st(s).crest, n = 0; Object.keys(c).forEach(function (k) { n += Math.min(4, c[k] | 0); }); return n; }
   var xpm0 = hooks.xpMult;
   hooks.xpMult = function (s) { var m = xpm0 ? xpm0(s) : 1; return m * (1 + 0.0025 * crestCount(s)); };
+  var axm0 = hooks.allyXpMult;
+  hooks.allyXpMult = function (s) { var m = axm0 ? axm0(s) : 1; return m * (1 + 0.0025 * crestCount(s)); };
 
   // ---------- Lantern Seals: the throw is your choice; a Lantern Seal adds 20% to it ----------
   var LANTERN = 0.2, catch0 = hooks.catchAct;
