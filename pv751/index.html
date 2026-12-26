@@ -177,6 +177,7 @@ window.__ASCEND_TEST__ = true;
     if (k.indexOf('townxy.') === 0) { var tp = k.split('.'); try { A.enterTown(tp[1]); } catch (e) { } if (S.tw) { S.tw.x = +tp[2]; S.tw.y = +tp[3]; } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); return; }
     if (k.indexOf('talk.') === 0) { var kp = k.split('.'); try { A.enterTown(kp[1]); } catch (e) { } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(function () { try { var pp = (A.twPeople() || []).filter(function (q) { return q.id === kp[2]; })[0]; if (pp) A.ACTIONS.twtalk(pp.x + ',' + pp.y); } catch (e) { console.log('talk', e); } }, 700); return; }
     if (k === 'picker') { A.ui.tab = 'hero'; A.render(); setTimeout(function () { try { A.ACTIONS.portrait(); } catch (e) { console.log('picker', e); } }, 400); return; }
+    if (k.indexOf('near.') === 0) { var np = k.split('.'); try { A.enterTown(np[1]); } catch (e) { } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(function () { try { var pp = (A.twPeople() || []).filter(function (q) { return q.id === np[2]; })[0]; if (pp && S.tw) { S.tw.x = pp.x; S.tw.y = pp.y + 2; } A.render(); } catch (e) { console.log('near', e); } }, 500); return; }
     if (k.indexOf('townat.') === 0) { try { A.enterTown(k.split('.')[1]); } catch (e) { } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); return; }
     if (k === 'town') { var tn0 = 'veyl'; try { A.enterTown(tn0); } catch (e) { } A.ui.tab = 'hunt'; A.ui.hview = 'map'; A.render(); setTimeout(window.__mapMeasure, 900); return; }
     if (k === 'raid') { A.startBattleUi(E.startRaid(S)); return; }
@@ -200,7 +201,7 @@ window.__ASCEND_TEST__ = true;
   }
 })();
 </script>
-<link rel="stylesheet" href="pv751/style.css?v=9027">
+<link rel="stylesheet" href="pv751/style.css?v=9319">
 </head>
 <body>
 <div id="app">
