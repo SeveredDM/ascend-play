@@ -250,7 +250,7 @@
   } catch (e) { }
   function sfx(name) { try { if (window.SFX) SFX.play(name); } catch (e) { } }
   document.addEventListener('click', function (ev) { var b = ev.target && ev.target.closest && ev.target.closest('button.toggle'); if (b) sfx('toggle'); }, true);
-  function soundSettings() { var m = !!S.settings.mute; try { if (window.SFX) SFX.set({ sfx: !m && S.settings.sfx !== false, music: !m && S.settings.music !== false, musicVol: VOLS[S.settings.musicVol == null ? 1 : S.settings.musicVol] * 0.22 / 0.5, sfxVol: VOLS[S.settings.sfxVol == null ? 1 : S.settings.sfxVol] * 0.55 / 0.5 }); } catch (e) { } }
+  function soundSettings() { if (window.Living) Living.enable(S.settings.living !== false); var m = !!S.settings.mute; try { if (window.SFX) SFX.set({ sfx: !m && S.settings.sfx !== false, music: !m && S.settings.music !== false, musicVol: VOLS[S.settings.musicVol == null ? 1 : S.settings.musicVol] * 0.22 / 0.5, sfxVol: VOLS[S.settings.sfxVol == null ? 1 : S.settings.sfxVol] * 0.55 / 0.5 }); } catch (e) { } }
   var VOLS = [0.25, 0.5, 0.8], VOL_NAMES = ['Low', 'Medium', 'High'];
   function moodMusic() {
     if (!window.SFX) return;
@@ -274,12 +274,6 @@
     if (!r.joined) return lv === E.showLv(r.joinLvl) ? '<br><br>The Lantern Guild now takes you. Join at the guild hall in Veyl to start your rank.' : '';
     if (r.next && E.showLv(r.next.lv) === lv) return '<br><br>You are now high enough level for the <b>' + esc(r.next.name) + '</b> rank' + (r.needMerit ? ' (still ' + r.needMerit + ' merit to go)' : '. Take the rank trial at the guild hall') + '.';
     return '';
-  }
-  function rankBadge(level, small) {
-    var r = E.playerRank ? E.playerRank(S) : E.hunterRankInfo(level);
-    // v8.3: a round guild emblem; before you join, a quiet flame instead of a dash, so it never reads as a button
-    if (!r.joined && (r.num === '\u2013' || r.idx < 0)) return '<div class="rank-badge emblem unranked' + (small ? ' small' : '') + '" title="Not in the Lantern Guild yet">' + GI('flame-spin', '#a99cc8', small ? 14 : 20) + '</div>';
-    return '<div class="rank-badge emblem' + (small ? ' small' : '') + (r.num.length > 2 ? ' sov' : '') + '" title="' + r.name + '">' + r.num + '</div>';
   }
 
   // ---------- modal layer ----------
@@ -1061,12 +1055,14 @@
       extra + (legend && !small ? '<div class="aura-ring2"></div>' : '') + '<div class="aura-parts">' + parts + '</div></div>';
   }
   // v5.1: tap a Mythos to hear its cry (silent when sound effects are off or muted)
+  // v9.1: a tapped Mythos rears up as it cries
+  function roar(img) { if (LV && img && img.__mv && img.__mv.m && img.__mv.m.play) { img.__mv.m.play('cast', performance.now() / 1000); } }
   function mythosCry(id, F) {
     try { var d = E.allyDef(id); if (window.SFX && SFX.cry) SFX.cry(id, d.el, F ? F.idx : 0, d.rarity === 'legendary' || d.rarity === 'mythic', F && F.route); } catch (e) { }
   }
   function bindCry(root, id, F, sel) {
     var el = root.querySelector(sel); if (!el) return;
-    el.addEventListener('click', function () { mythosCry(id, F); el.classList.remove('crying'); void el.offsetWidth; el.classList.add('crying'); });
+    el.addEventListener('click', function () { mythosCry(id, F); roar(el.querySelector('.art')); el.classList.remove('crying'); void el.offsetWidth; el.classList.add('crying'); });
   }
   // v5.1: Mythos cry as they enter a battle; a party arriving together cries one after another
   function unitCry(u) { var m = /_\d([bc])$/.exec(u.key || ''); mythosCry(u.id, { idx: u.form | 0, route: m ? m[1] : 'a' }); }
@@ -1122,21 +1118,23 @@
   };
 
   // ---------- BATTLE (animated) ----------
+  var LV = window.Living || null; // v9.1: Mythos that move
   var battleEl = null, stageEl = null, unitEls = {}, anim = { busy: false, skip: false };
-  var SPRITE_SCALE = 3;
 
-  function playerLook() {
-    var w = E.equipped(S, 'weapon'), a = E.equipped(S, 'armor');
-    return { weapon: w ? w.type : 'sword', armor: a ? a.type : 'leather', weaponRarity: w ? w.rarity : 'common', armorRarity: a ? a.rarity : 'common' };
-  }
   /** Spirit sprite for its current form. Evolved forms have bigger canvases but grow only a little on screen. */
   function spiritSprite(id, form) { return spiritArt(id, form); }
   function spiritScale(base, sp, form, inBattle) { return base * 32 / sp.w * (inBattle ? [1, 1.08, 1.16] : [1, 1.15, 1.32])[parseInt(form, 10) || 0]; }
   function spiritImg(id, form, base) { var sp = spiritSprite(id, form); return spriteImg(sp, spiritScale(base, sp, form)); }
   // v7.7.1: a live picture that fails to load falls back to the built-in one, so a creature never shows as an empty space
   window.__imgFb = function (im) { var fb = im.getAttribute('data-fb'); if (fb && im.getAttribute('src') !== fb) im.setAttribute('src', fb); else im.onerror = null; };
+  // v9.1: names the painting, so living.js can find how it moves (data-live: a newer live copy, whose parts may sit elsewhere)
+  function mvAttr(sp) {
+    if (!sp || !sp.painted) return '';
+    var u = String(sp.fb || sp.url || ''), m = /(?:spirits|monsters)[\/_]([^.\/]+)\.webp/.exec(u);
+    return m ? ' data-k="' + m[1] + '"' + (/^file:/.test(sp.url) ? ' data-live="1"' : '') : '';
+  }
   function spriteImg(sp, scale, flip) {
-    return '<img class="pix" decoding="sync" src="' + sp.url + '"' + (sp.fb ? ' data-fb="' + sp.fb + '" onerror="__imgFb(this)"' : '') + ' style="width:' + sp.w * scale + 'px;height:' + sp.h * scale + 'px' + (flip ? ';transform:scaleX(-1)' : '') + (sp.hue ? ';filter:hue-rotate(' + sp.hue + 'deg) saturate(1.2)' : '') + '">';
+    return '<img class="pix"' + mvAttr(sp) + ' decoding="sync" src="' + sp.url + '"' + (sp.fb ? ' data-fb="' + sp.fb + '" onerror="__imgFb(this)"' : '') + ' style="width:' + sp.w * scale + 'px;height:' + sp.h * scale + 'px' + (flip ? ';transform:scaleX(-1)' : '') + (sp.hue ? ';filter:hue-rotate(' + sp.hue + 'deg) saturate(1.2)' : '') + '">';
   }
 
   // v7.6.1: every fighter gets a box of its own (in pixels of the stage), so no name, bar or creature overlaps another.
@@ -1203,9 +1201,9 @@
     return '<div class="intent i-' + e.intent + '" title="' + esc(lb) + '">' + Art3.icon(I[0], I[1], 14) + '<span>' + esc(lb) + '</span></div>';
   }
   function brkHtml(e) { if (!e || e.hp <= 0 || e.noBreak) return ''; return '<div class="bar brk' + (e.broken > 0 ? ' on' : '') + '" title="Break"><i style="width:' + (e.broken > 0 ? 100 : Math.min(100, e.brk || 0)) + '%"></i></div>'; }
-  function unitHtml(id, sp, scale, name, hp, maxHp, cls, slot, flip, badges, intent, extra) {
+  function unitHtml(id, sp, scale, name, hp, maxHp, cls, slot, flip, badges, intent, extra, el) {
     // v7.6 review: the unit itself sets no z-index, so every name and health bar can sit above every creature
-    return '<div class="unit ' + cls + '" data-u="' + id + '" style="left:' + slot.l + '%;bottom:' + slot.b + '%' + (slot.lw ? ';--lw:' + slot.lw + 'px' : '') + '">' +
+    return '<div class="unit ' + cls + '" data-u="' + id + '"' + (el ? ' data-el="' + el + '"' : '') + ' style="left:' + slot.l + '%;bottom:' + slot.b + '%' + (slot.lw ? ';--lw:' + slot.lw + 'px' : '') + '">' +
       '<div class="tgtmark">\u25BC</div>' +
       '<div class="spr" style="z-index:' + (20 - Math.round(slot.b / 2)) + '">' + spriteImg(sp, slot.scale != null ? slot.scale : scale, flip) + '</div>' +
       '<div class="uinfo">' + (intent || '') + '<div class="un">' + (badges || '') + esc(name) + '</div><div class="bar ' + (cls.indexOf('enemy') >= 0 ? 'hp' : 'ally') + '"><i style="width:' + (hp / maxHp * 100) + '%"></i></div>' + (extra || '') + '</div></div>';
@@ -1213,7 +1211,7 @@
 
   function allyUnitHtml(id, a, bx) {
     var asp = spiritSprite(a.id, a.form), want = 124 * stageUnit() * [0.88, 0.96, 1.04, 1.1][parseInt(a.form, 10) || 0];
-    return unitHtml(id, asp, 1, a.name, a.hp, a.maxHp, 'ally spirit form' + (a.form || 0), fitSlot(bx, asp, want), false, elBadge(a.el));
+    return unitHtml(id, asp, 1, a.name, a.hp, a.maxHp, 'ally spirit form' + (a.form || 0), fitSlot(bx, asp, want), false, elBadge(a.el), '', '', a.el);
   }
   function buildStage(b, enemies) {
     var g = E.GATES[b.gate];
@@ -1234,7 +1232,7 @@
         return;
       }
       var want = (e.boss || e.raidBoss ? 250 : e.elite || e.alpha ? 150 : 128) * U;
-      h += unitHtml('E' + i, sp, 1, lab, e.hp, e.maxHp, 'enemy' + (e.boss ? ' boss' : '') + (e.elite ? ' elite' : '') + (e.alpha ? ' alpha' : '') + (e.rage ? ' rage' : '') + (e.raidBoss ? ' raidboss' : '') + (i === ui.target ? ' sel' : ''), fitSlot(bx, sp, want), false, badges, intentChip(e), brkHtml(e));
+      h += unitHtml('E' + i, sp, 1, lab, e.hp, e.maxHp, 'enemy' + (e.boss ? ' boss' : '') + (e.elite ? ' elite' : '') + (e.alpha ? ' alpha' : '') + (e.rage ? ' rage' : '') + (e.raidBoss ? ' raidboss' : '') + (i === ui.target ? ' sel' : ''), fitSlot(bx, sp, want), false, badges, intentChip(e), brkHtml(e), e.el);
     });
     var ai = 0;
     b.allies.forEach(function (a, i) {
@@ -1259,6 +1257,7 @@
       im.parentNode.replaceChild(old, im);
     });
     holdBattleArt(b, enemies);
+    if (LV) LV.scan();
     stageEl.style.setProperty('--gc', g.color);
     stageEl.classList.add('bgd'); stageEl.classList.toggle('solo', live.length === 1); battleEl.style.setProperty('--bgimg', 'url("' + bgUrl(battleBgKey(b)) + '")');
     unitEls = {};
@@ -1596,8 +1595,15 @@
     var bb = battleEl && battleEl.querySelector('.b-bossbar'), u = el.getAttribute && el.getAttribute('data-u');
     if (bb && u && u === 'E' + bb.getAttribute('data-bi')) { var bi = bb.querySelector('.bb-bar > i'); if (bi) bi.style.width = Math.max(0, hp / max * 100) + '%'; }
   }
+  // v9.1: how long a movement takes at this battle speed. It never gets so quick that you can't see who acted.
+  function mvMs(name, least) { return Math.max(least || 0, LV.MS[name] * spd()); }
+  function move(el, name, least) { return !!(LV && el && !anim.skip && LV.act(el, name, mvMs(name, least))); }
+  function living(el) { return !!(LV && el && !anim.skip && LV.has(el)); }
+  function rest(ms) { return new Promise(function (res) { if (anim.skip) return res(); setTimeout(res, ms); }); }
+  var ATK_MIN = 340;
   function flash(el, color) {
     if (!el) return Promise.resolve();
+    if (move(el, 'hit', 260)) return Promise.resolve(); // the flinch carries its own flash
     return animate(el.querySelector('.spr'), [{ filter: 'brightness(1)' }, { filter: 'brightness(3) drop-shadow(0 0 6px ' + (color || '#fff') + ')' }, { filter: 'brightness(1)' }], 260);
   }
   function shake(el, mag) {
@@ -1609,16 +1615,16 @@
     if (!src || !tgt) return Promise.resolve();
     var a = center(src), b = center(tgt);
     var dx = (b.x - a.x) * 0.6, dy = (b.y - a.y) * 0.5;
+    if (move(src, 'attack', ATK_MIN)) { // crouch, leap, bite, step back
+      try {
+        return src.querySelector('.spr').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + (-dx * .1) + 'px,' + (-dy * .1) + 'px)', offset: .21, easing: 'ease-in' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', offset: .44 },
+          { transform: 'translate(' + dx * .96 + 'px,' + dy * .96 + 'px)', offset: .55 }, { transform: 'translate(0,0)' }], { duration: mvMs('attack', ATK_MIN), easing: 'ease-in-out' }).finished.catch(function () { });
+      } catch (e) { return Promise.resolve(); }
+    }
     return animate(src.querySelector('.spr'), [{ transform: 'translate(0,0)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', offset: .45 }, { transform: 'translate(0,0)' }], ms || 420, 'ease-in-out');
   }
-  function projectile(src, tgt, cls, ms) {
-    if (!src || !tgt || anim.skip) return Promise.resolve();
-    var a = center(src), b = center(tgt);
-    var d = spawn('proj ' + cls, a.x, a.y, '', ms + 100);
-    var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-    return animate(d, [{ transform: 'translate(-50%,-50%) rotate(' + ang + 'deg)' },
-      { transform: 'translate(calc(-50% + ' + (b.x - a.x) + 'px), calc(-50% + ' + (b.y - a.y) + 'px)) rotate(' + ang + 'deg)' }], ms, 'ease-in');
-  }
+  // waits until the lunge lands: ms is the old timing, for fighters whose picture stands still
+  function landed(src, ms) { return living(src) ? rest(mvMs('attack', ATK_MIN) * 0.44) : wait(ms); }
   function slash(tgt, kind, color) {
     if (!tgt || anim.skip) return;
     var c = center(tgt);
@@ -1707,11 +1713,13 @@
   function die(el) {
     if (!el) return Promise.resolve();
     if (!anim.skip) burst(el, 'dark', 12);
+    if (move(el, 'faint', 520)) {
+      return animate(el, [{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], mvMs('faint', 520) / spd(), 'linear').then(function () { el.style.visibility = 'hidden'; });
+    }
     return animate(el, [{ opacity: 1, transform: 'translateY(0)', filter: 'brightness(1)' }, { opacity: 0, transform: 'translateY(12px)', filter: 'brightness(4) grayscale(1)' }], 520)
       .then(function () { el.style.visibility = 'hidden'; });
   }
 
-  var ALLY_FX = { wisp: 'fire', archer: 'arrow' };
   // v5.3: every skill and move has its own animated effect (movefx.js)
   var MFX = window.MoveFx ? window.MoveFx.make({ spawn: spawn, animate: animate, center: center, wait: wait, spd: spd, skipped: function () { return anim.skip; } }) : null;
   var pendFx = null;
@@ -1730,36 +1738,39 @@
       if (!anim.skip) { try { if (window.SFX) SFX.fx(ev); } catch (e) { } if (ev.k === 'atk' && ev.crit && ev.src === 'P') buzz(35); else if (ev.k === 'win') buzz(90); }
       if (ev.k === 'cast') {
         pendFx = MFX ? { key: ev.skill || ev.name, color: ev.color, src: ev.src || 'P', hits: 0 } : null;
-        if (ev.src && ev.src !== 'P' && unitEls[ev.src]) aura(unitEls[ev.src], 'cast', 700); else
+        if (ev.src && ev.src !== 'P' && unitEls[ev.src]) { aura(unitEls[ev.src], 'cast', 700); move(unitEls[ev.src], 'cast', 500); } else
         aura(unitEls.P, 'cast', 700);
         banner(ev.name, 'skill');
         renderPlayerBars(hpNow === null ? undefined : hpNow, ev.mp);
+        if (ev.src && ev.src !== 'P' && living(unitEls[ev.src])) await rest(mvMs('cast', 500) * 0.45); else
         await wait(380);
       } else if (ev.k === 'atk') {
         var fromP = ev.src === 'P', fromA = ev.src.charAt(0) === 'A', toE = ev.tgt.charAt(0) === 'E';
-        var pk = fromA ? ALLY_FX[ev.kind] : null;
+        var pk = null;
         if (!fromP && !fromA) pendFx = null;
         if (MFX && pendFx && (fromP || fromA)) {
           var pf = MFX.profile(pendFx.key, ev.el, pendFx.color);
           if (!pendFx.hits && (pf.s === 'claw' || pf.s === 'arc')) lunge(src, tgt, 380);
+          if (fromA && !pendFx.hits && pf.s !== 'claw' && pf.s !== 'arc' && !living(src)) lunge(src, tgt, 380);
           await MFX.play(pf, src, [tgt], pendFx.hits > 0); pendFx.hits++; pk = 'mfx';
         } else if (MFX && fromA && ev.kind !== 'assassin') {
           var pm = MFX.profile(moveKey(ev), ev.el);
-          if (pm.s === 'claw' || pm.s === 'arc' || pm.s === 'ring' || pm.s === 'orbit') { lunge(src, tgt, 360); await wait(150); }
-          await MFX.play(pm, src, [tgt], true); pk = 'mfx';
-        } else if (pk) { await projectile(src, tgt, pk, 380); }
-        else if (fromA && ev.kind === 'assassin') {
+          // v9.1: every basic attack leaps at its target, whatever its effect looks like
+          lunge(src, tgt, 360); await landed(src, 150);
+          MFX.play(pm, src, [tgt], true); await wait(140); pk = 'mfx';
+        } else if (fromA && ev.kind === 'assassin') {
+          lunge(src, tgt, 400);
           await animate(src.querySelector('.spr'), [{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], 300);
         } else {
           var lp = lunge(src, tgt, ev.kind === 'heavy' || ev.kind === 'rend' ? 520 : 400);
-          await wait(ev.kind === 'heavy' || ev.kind === 'rend' ? 230 : 180);
+          await landed(src, ev.kind === 'heavy' || ev.kind === 'rend' ? 230 : 180);
           lp.then(function () { });
         }
         if (pk === 'mfx') { if (ev.crit) slash(tgt, 'crit'); }
-        else if (fromP || fromA) slash(tgt, ev.kind === 'rend' ? 'rend' : ev.kind === 'fang' ? 'fang' : pk === 'fire' ? 'fire' : ev.crit ? 'crit' : '', ev.color);
+        else if (fromP || fromA) slash(tgt, ev.kind === 'rend' ? 'rend' : ev.kind === 'fang' ? 'fang' : ev.crit ? 'crit' : '', ev.color);
         else slash(tgt, ev.kind === 'heavy' ? 'enemy heavy' : 'enemy');
         flash(tgt, toE ? '#fff' : '#ff5a72');
-        shake(tgt.querySelector('.spr'), ev.crit || ev.kind === 'heavy' || ev.kind === 'rend' ? 8 : 4);
+        if (!living(tgt)) shake(tgt.querySelector('.spr'), ev.crit || ev.kind === 'heavy' || ev.kind === 'rend' ? 8 : 4);
         if (ev.crit || ev.kind === 'heavy' || ev.kind === 'rend') { shake(stageEl, 6); burst(tgt, ev.kind === 'heavy' ? 'red' : 'gold', 10); }
         floatNum(tgt, (ev.crit ? 'CRIT ' : '') + ev.dmg, toE ? (ev.crit ? 'crit' : '') : 'hurt');
         if (ev.eff) floatTag(tgt, ev.eff === 'weak' ? 'WEAK!' : 'RESIST', ev.eff);
@@ -1773,8 +1784,10 @@
         if (ev.surge) { banner(ev.finisher ? ev.finisher.toUpperCase() : 'ASCENDANT SURGE', 'skill'); aura(unitEls.P, 'cast', 900); if (ev.ally && unitEls[ev.ally]) { aura(unitEls[ev.ally], 'cast', 900); animate(unitEls[ev.ally].querySelector('.spr'), [{ transform: 'translateX(0)' }, { transform: 'translateX(26px) scale(1.06)' }, { transform: 'translateX(0)' }], 520); } shake(stageEl, ev.finisher ? 12 : 8); await wait(ev.finisher ? 520 : 350); }
         if (ev.php !== undefined) { hpNow = ev.php; renderPlayerBars(ev.php); }
         var srcEl = src;
-        if (srcEl) animate(srcEl.querySelector('.spr'), [{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], 400);
         var mtg = (ev.hits || []).map(function (h) { return unitEls[h.tgt]; }).filter(Boolean);
+        // a sweep: the attacker leaps at the middle of the group, so you can see who struck
+        if (srcEl && srcEl !== unitEls.P && !pendFx && mtg.length) { lunge(srcEl, mtg[Math.floor(mtg.length / 2)], 400); await landed(srcEl, 180); }
+        else if (srcEl && !living(srcEl)) animate(srcEl.querySelector('.spr'), [{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], 400);
         if (MFX && !anim.skip && (pendFx || (ev.src && ev.src.charAt(0) === 'A'))) {
           var pa = pendFx ? MFX.profile(pendFx.key, ev.el || ev.kind, pendFx.color) : MFX.profile(moveKey(ev) + '-aoe', ev.kind);
           if (pendFx) pendFx.hits++;
@@ -1793,7 +1806,7 @@
         await wait(420);
       } else if (ev.k === 'miss') {
         var lpm = lunge(src, tgt, 380);
-        await wait(170);
+        await landed(src, 170);
         if (tgt) animate(tgt.querySelector('.spr'), [{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-18px)', opacity: ev.kind === 'step' ? .2 : 1 }, { transform: 'translateX(0)', opacity: 1 }], 320);
         floatNum(tgt, ev.kind === 'step' ? 'PHANTOM' : 'MISS', 'miss');
         await lpm; await wait(120);
@@ -1811,7 +1824,7 @@
         await wait(520);
       } else if (ev.k === 'heal' && ev.tgt && ev.tgt !== 'P') {
         var ru = unitEls[ev.tgt], ra = ui.battle.allies[+ev.tgt.slice(1)];
-        if (ru) { aura(ru, 'heal', 900); burst(ru, 'gold', 14); floatNum(ru, 'REBORN', 'heal'); setBar(ru, ev.hp, ra ? ra.maxHp : ev.hp); }
+        if (ru) { if (LV) LV.reset(ru); ru.style.visibility = ''; aura(ru, 'heal', 900); burst(ru, 'gold', 14); floatNum(ru, 'REBORN', 'heal'); setBar(ru, ev.hp, ra ? ra.maxHp : ev.hp); }
         banner(((ra && ra.name) || 'MYTHOS').toUpperCase() + ' RISES AGAIN', 'summon');
         await wait(700);
       } else if (ev.k === 'heal') {
@@ -2146,7 +2159,6 @@
     return h;
   }
   function smithRe() { var y = ($('#main') || {}).scrollTop || 0; save(); render(); var mn = $('#main'); if (mn) mn.scrollTop = y; }
-  ACTIONS.smithback = function () { ui.hview = 'map'; render(); };
   ACTIONS.smithTab = function (v) { ui.smithTab = v; render(); $('#main').scrollTop = 0; };
   ACTIONS.smithtalk = function () { var t = smithTownNow(); if (t) personModal(t, E.smith(t).id); };
   ACTIONS.smithbuy = function (uid) {
@@ -2987,10 +2999,6 @@
     o = openModal(view(null), { sticky: true });
     wireUp(null);
   }
-  function floatTagAt(el, text, cls) {
-    var d = document.createElement('div'); d.className = 'bg-tag ' + cls; d.textContent = text; el.appendChild(d);
-    setTimeout(function () { d.remove(); }, 700);
-  }
 
   // ---------- SYSTEM ----------
   VIEWS.system = function () {
@@ -3013,6 +3021,7 @@
       '<div class="row" style="margin-top:8px"><div style="flex:1">Music volume</div><button class="btn small ghost" data-act="voltog" data-arg="musicVol">' + VOL_NAMES[stt.musicVol == null ? 1 : stt.musicVol] + '</button></div>' +
       '<div class="row" style="margin-top:8px"><div style="flex:1">Effects volume</div><button class="btn small ghost" data-act="voltog" data-arg="sfxVol">' + VOL_NAMES[stt.sfxVol == null ? 1 : stt.sfxVol] + '</button></div>' +
       '<div class="row" style="margin-top:8px"><div style="flex:1">Vibration</div><button class="toggle ' + (stt.vibe !== false ? 'on' : '') + '" data-act="sndtog" data-arg="vibe"></button></div>' +
+      (LV ? '<div class="row" style="margin-top:8px"><div style="flex:1">Moving Mythos<div class="small muted">They breathe, leap and faint. Turn it off if fights stutter or to save battery.</div></div><button class="toggle ' + (stt.living !== false ? 'on' : '') + '" data-act="sndtog" data-arg="living"></button></div>' : '') +
       '<div class="row" style="margin-top:8px"><div style="flex:1">Timed strikes<div class="small muted">Tap as the ring closes when you attack or use a skill. A perfect tap hits 10% harder.</div></div><button class="toggle ' + (stt.timed !== false ? 'on' : '') + '" data-act="sndtog" data-arg="timed"></button></div></div>';
     h += '<div class="panel"><div class="ptitle">You</div><div class="row"><div style="flex:1"><div class="muted small">Your name</div><b>' + esc(S.player.name) + '</b></div><button class="btn small" data-act="rename">Change</button></div>' +
       '<hr class="sep"><div class="row"><div style="flex:1">Show tutorials<div class="muted small">Short guides that play once, the first time you open each part of the game. ' + tseen + ' of ' + Object.keys(TUT).length + ' seen.</div></div><button class="toggle ' + (tu.off ? '' : 'on') + '" data-act="tuttog"></button></div>' +
@@ -3040,7 +3049,7 @@
       '<div class="btns" style="margin-top:8px"><button class="btn ghost small" data-act="backup">Copy backup</button><button class="btn ghost small" data-act="restore">Paste a backup</button></div>' +
       (prefreshInfo() ? '<div class="btns" style="margin-top:8px"><button class="btn ghost small" data-act="prefreshback">Bring back my save from before Start fresh</button></div>' : '') +
       '<div class="btns" style="margin-top:8px"><button class="btn danger small" data-act="reset">Start fresh</button></div>' +
-      '<div class="muted center" style="margin-top:12px;font-size:11px">Ascend v9.0 \u00B7 an original app made with Claude</div>' +
+      '<div class="muted center" style="margin-top:12px;font-size:11px">Ascend v9.1 \u00B7 an original app made with Claude</div>' +
       '<div class="muted center" style="margin-top:6px;font-size:10.5px;line-height:1.5">Creature and interface icons from game-icons.net by Lorc, Delapouite and contributors (CC BY 3.0), recoloured with effects added. Fonts: Zilla Slab and Archivo (SIL Open Font License). Painted Mythos art (Brasko, Vixi, Owlu, Nylu, Rhenni, Zippi lines) made for Ascend with Canva\u2019s AI image tool.</div></div>';
     return h;
   };
@@ -3283,7 +3292,6 @@
       try { S = E.migrate(b.state); E.hooks.ensure(S); save(); pushSettings(); render(); toast('Your old save is back'); } catch (e) { toast('That backup could not be loaded.'); }
     });
   };
-  function fmtHourNum(hh) { return (hh % 12 || 12) + (hh < 12 ? ' AM' : ' PM'); }
 
   // ---------- v5.5: the opening. A new game starts in the Veyl guild hall with the Guild Master ----------
   function aldricWho() {
@@ -3629,12 +3637,6 @@
     var r2 = (a.route && a.route[2]) || (a.route && a.route[1] === 'b' ? 'b' : 'a');
     return r2 === 'a' ? '2' : '2' + r2;
   }
-  function webArt(key, f, fallback, hue) {
-    var lb = LIVE_ART['spirits/' + key + '.webp'];
-    if (lb) return { url: lb, w: 40 + f * 4, h: 40 + f * 4, painted: true, fb: window.BRANCH_ART && window.BRANCH_ART[key] ? 'img/spirits/' + key + '.webp' : '' };
-    if (window.BRANCH_ART && window.BRANCH_ART[key]) return { url: 'img/spirits/' + key + '.webp', w: 40 + f * 4, h: 40 + f * 4, painted: true };
-    var o = {}; for (var k in fallback) o[k] = fallback[k]; if (hue) o.hue = hue; return o;
-  }
   // v5.4.1: placeholder art never repeats inside a chain. Each form that has no painting yet gets its own
   // creature icon (and so its own silhouette); the real painting replaces it when it arrives.
   var PH_POOL = null, PH_LINE = {};
@@ -3699,7 +3701,7 @@
     if ((m = /^b(\d+)$/.exec(key))) { var g2 = E.GATES[+m[1]] || E.GATES[0]; return Art3.monster({ icon: g2.icons[2], el: e.el || g2.el, color: g2.color, boss: true, elite: e.elite }); }
     return Sprites.get(key);
   }
-  function artImg(sp, px, cls) { return '<img class="art' + (cls ? ' ' + cls : '') + '" src="' + sp.url + '" width="' + px + '" height="' + px + '" alt=""' + (sp.hue ? ' style="filter:hue-rotate(' + sp.hue + 'deg) saturate(1.2)"' : '') + '>'; }
+  function artImg(sp, px, cls) { return '<img class="art' + (cls ? ' ' + cls : '') + '"' + mvAttr(sp) + ' src="' + sp.url + '" width="' + px + '" height="' + px + '" alt=""' + (sp.hue ? ' style="filter:hue-rotate(' + sp.hue + 'deg) saturate(1.2)"' : '') + '>'; }
   function rarChip(r) { var R = E.SPIRIT_RARITY[r] || E.SPIRIT_RARITY.common; return '<span class="rchip" style="--rc:' + R.color + '">' + R.name + '</span>'; }
   function fmtLeftShort(ms) { var h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000); return h ? h + 'h ' + m + 'm' : m + 'm'; }
   function segBar(key, cur, opts, cls) {
@@ -5566,7 +5568,7 @@
         '<div class="small">' + elBadge(a.el) + ' ' + esc(el.name || '') + ' · ' + esc(a.role || '') + ' · ' + rarChip(a.rarity) + '</div>' +
         '<div class="small muted">' + (own.nick ? esc(F.name) + ' · ' : '') + 'Form ' + (F.idx + 1) + (u.tier ? ' · Tier ' + '★'.repeat(u.tier) : '') + (S.starter === id ? ' · ★ first partner' : '') + '</div>' +
         '<div class="sl">Lv ' + own.lvl + '/' + E.MAX_ALLY_LVL + (maxed ? ' · MAX' : ' · ' + own.xp + '/' + need + ' XP') + '</div><div class="bar sp"><i style="width:' + (maxed ? 100 : own.xp / need * 100) + '%"></i></div>' +
-        '<div class="sl pink">♥ Bond ' + (own.bond || 0) + '/' + E.MAX_BOND + (bondTasteLine(id) ? ' <span class="muted tiny">· ' + esc(bondTasteLine(id)) + '</span>' : '') + '</div>' + '<div class="pv-acts"><button class="btn small pv-bond" data-x="bond"' + (E.bondPlaysLeft(S) > 0 && (own.bond || 0) < E.MAX_BOND ? '' : ' disabled') + '>♥ Bond' + ((own.bond || 0) >= E.MAX_BOND ? ' · full' : ' · ' + E.bondPlaysLeft(S) + ' left today') + '</button><button class="btn small ghost" data-x="swap">Swap</button></div>' + (u.cmd < own.lvl ? '<div class="sl gold small">Fights at Lv ' + E.showLv(u.cmd) + ' until you reach Lv ' + E.showLv(E.effLv(own.lvl) - E.COMMAND_GAP) + '. A Mythos can fight at most ' + (2 * E.COMMAND_GAP) + ' levels above you.</div>' : '') + '</div></div>';
+        '<div class="sl pink">♥ Bond ' + (own.bond || 0) + '/' + E.MAX_BOND + (bondTasteLine(id) ? ' <span class="muted tiny">· ' + esc(bondTasteLine(id)) + '</span>' : '') + '</div>' + '<div class="pv-acts"><button class="btn small pv-bond" data-x="bond"' + (E.bondPlaysLeft(S) > 0 && (own.bond || 0) < E.MAX_BOND ? '' : ' disabled') + '>♥ Bond' + ((own.bond || 0) >= E.MAX_BOND ? ' · full' : ' · ' + E.bondPlaysLeft(S) + ' left today') + '</button><button class="btn small ghost" data-x="swap">Swap</button></div>' + (u.cmd < E.effLv(own.lvl) ? '<div class="sl gold small">Fights at Lv ' + E.showLv(u.cmd) + ' until you reach Lv ' + E.showLv(E.effLv(own.lvl) - E.COMMAND_GAP) + '. A Mythos can fight at most ' + (2 * E.COMMAND_GAP) + ' levels above you.</div>' : '') + '</div></div>';
       h += '<div class="ptitle">Stats<small>In battle, with your gear and bonuses</small></div><div class="pv-stats">' +
         stat('HP', u.maxHp, mx.hp, '#5fd38a') + stat('Attack', Math.round(u.atk), Math.round(mx.atk), '#ff7a5a') + stat('Defense', Math.round(u.def), Math.round(mx.def), '#ffb066') +
         stat('Crit chance', u.crit + '%', 0) + stat('Call cost', a.call + ' MP', 0) + (u.ward ? stat('Ward', Math.round(u.ward * 100) + '%', 0) : '') +
@@ -5597,7 +5599,8 @@
         if (!PFX || busy) return; busy = true;
         var id3 = o.querySelector('.pv-card.on').getAttribute('data-pv'), a3 = E.allyDef(id3), pf = PFX.profile(b.getAttribute('data-mv'), a3.el, a3.color);
         var src = stg.querySelector('.pv-src'), tgt = stg.querySelector('.pv-tgt');
-        animate(src, [{ transform: 'translateX(0)' }, { transform: 'translateX(14px)' }, { transform: 'translateX(0)' }], 260);
+        var basic = b.getAttribute('data-mv').indexOf('m-') === 0;
+        if (!(LV && LV.act(src, basic ? 'attack' : 'cast', LV.MS[basic ? 'attack' : 'cast'])) || basic) animate(src, [{ transform: 'translateX(0)' }, { transform: 'translateX(' + (basic ? 40 : 14) + 'px)', offset: .44 }, { transform: 'translateX(0)' }], LV && LV.has(src) ? LV.MS.attack : 260);
         Promise.resolve(PFX.play(pf, src, [tgt], false)).then(function () {
           animate(tgt, [{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(6px)', filter: 'brightness(2.2)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], 240);
           busy = false;
@@ -5605,7 +5608,7 @@
       }; });
       var bb = o.querySelector('[data-x=bond]'); if (bb) bb.onclick = function () { if (bb.disabled) return; var idb = o.querySelector('.pv-card.on').getAttribute('data-pv'); closeModal(o); bondGame(idb, function () { ACTIONS.partyview(idb); }); };
       var sw = o.querySelector('[data-x=swap]'); if (sw) sw.onclick = function () { var ids2 = E.ensureParty(S).ids, idw = o.querySelector('.pv-card.on').getAttribute('data-pv'); closeModal(o); ACTIONS.pslot(ids2.indexOf(idw), function (nid) { ACTIONS.partyview(nid || idw); }); };
-      var big = o.querySelector('.pv-art'); if (big) big.onclick = function () { var id2 = o.querySelector('.pv-card.on').getAttribute('data-pv'); mythosCry(id2, E.allyFormA(id2, S.allies[id2])); };
+      var big = o.querySelector('.pv-art'); if (big) big.onclick = function () { var id2 = o.querySelector('.pv-card.on').getAttribute('data-pv'); mythosCry(id2, E.allyFormA(id2, S.allies[id2])); roar(o.querySelector('.pv-art .art')); };
     }
     Array.prototype.forEach.call(o.querySelectorAll('[data-pv]'), function (c) { c.onclick = function () {
       Array.prototype.forEach.call(o.querySelectorAll('[data-pv]'), function (x) { x.classList.toggle('on', x === c); });
