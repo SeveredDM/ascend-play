@@ -480,7 +480,7 @@
       { sel: '.battle [data-b=skills]', text: 'Skills cost MP. They hit harder or help you.' },
             { sel: '.battle [data-b=orders]', text: 'Mythos lets you order a Mythos to use one of its abilities, which doesn\u2019t use your turn. It also brings in a benched party Mythos for MP once one falls. Two can fight at once.' },
       { sel: '.battle [data-b=guard]', text: 'Guard blocks most damage this turn. Items has your potions and tonics.' },
-      { sel: '.battle .autop', text: 'Auto battle is on. These switches decide whether it uses skills, potions and Mythos.' },
+      { sel: '.battle .autop', text: 'Auto battle is on. Options lets you choose whether it uses skills, potions and Mythos.' },
       { sel: '.battle [data-b=auto]', text: 'Auto fights for you and picks smart moves. The button next to it sets the speed.' },
       { sel: '.battle .bar.brk', text: 'The thin gold bar under an enemy is its Break bar. Hits on its weakness fill it fast. When it fills, the enemy loses its next turn and takes 50% more damage.' },
       { sel: '.battle .finbtn', text: 'Team finisher: when your Surge is full and a Mythos you have bonded with to bond 5 or more is on the field, you can strike together. Each element has its own finisher.' },
@@ -1421,7 +1421,7 @@
     var b = ui.battle, p = S.player, h = '', dock = battleEl.querySelector('.b-dock'), sealEl = battleEl.querySelector('.b-seal');
     dock.className = 'b-dock full'; sealEl.innerHTML = ''; battleEl.classList.toggle('manual', !S.settings.autoBattle && !b.over);
     if (b && b.opening && !anim.busy) openingSealTip(b);
-    if (S.settings.autoBattle && !b.over && !b.catchHold && !b.autoOff) { h = autoPanel(); }
+    if (S.settings.autoBattle && !b.over && !b.catchHold && !b.autoOff) { h = autoPanel(); if (!ui.autoOpen) dock.className = 'b-dock auto'; }
     else if (anim.busy) { h = ringHtml(b, true); dock.className = 'b-dock'; }
     else if (b.over) {
       var res;
@@ -1505,13 +1505,16 @@
   var autoTimer = null;
   function autoPanel() {
     var st = S.settings;
+    // v9.0: small while the fight plays, so every fighter stays in view; Options opens the switches
+    if (!ui.autoOpen) return '<div class="autop mini"><div class="ap-h"><span class="ap-dot"></span>Auto battle</div><div class="ap-why">' + esc(ui.autoWhy || 'Picks the best move for each turn.') + '</div>' +
+      '<div class="btns"><button class="btn small" data-b="autoopts">Options</button><button class="btn small gold" data-b="auto">Stop</button></div></div>';
     return '<div class="autop"><div class="ap-h"><span class="ap-dot"></span>Auto battle</div>' +
       '<div class="row ap-r"><div style="flex:1">Use skills</div><button class="toggle ' + (st.autoSkills ? 'on' : '') + '" data-b="autoskills"></button></div>' +
       '<div class="row ap-r"><div style="flex:1">Use potions when HP is low</div><button class="toggle ' + (st.autoPotions ? 'on' : '') + '" data-b="autopotions"></button></div>' +
       '<div class="row ap-r"><div style="flex:1">Call Mythos (costs MP)</div><button class="toggle ' + (st.autoCall ? 'on' : '') + '" data-b="autocall"></button></div>' +
       '<div class="row ap-r"><div style="flex:1">Pause when a Mythos can be caught</div><button class="toggle ' + (st.catchPause !== false ? 'on' : '') + '" data-b="catchpause"></button></div>' +
       '<div class="ap-why">' + esc(ui.autoWhy || 'Tactics: picks the best move for each turn of this fight.') + '</div>' +
-      '<div class="btns" style="margin-top:8px"><button class="btn ghost" data-b="auto">Stop auto</button></div></div>';
+      '<div class="btns" style="margin-top:8px"><button class="btn" data-b="autoopts">Done</button><button class="btn gold" data-b="auto">Stop auto</button></div></div>';
   }
   function scheduleAuto() {
     clearTimeout(autoTimer);
@@ -1899,6 +1902,7 @@
       var ab = battleEl.querySelector('.spd.auto'); if (ab) ab.classList.toggle('on', !!S.settings.autoBattle);
       ui.bsub = null; renderControls(); scheduleAuto(); return;
     }
+    if (k === 'autoopts') { ui.autoOpen = !ui.autoOpen; renderControls(); return; }
     if (k === 'autoskills') { S.settings.autoSkills = !S.settings.autoSkills; save(); renderControls(); return; }
     if (k === 'autopotions') { S.settings.autoPotions = !S.settings.autoPotions; save(); renderControls(); return; }
     if (k === 'catchpause') { S.settings.catchPause = S.settings.catchPause === false; save(); renderControls(); return; }
