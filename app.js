@@ -2615,8 +2615,13 @@
   function sprState() { try { return JSON.parse(localStorage.getItem('ascendSprites') || '') || { files: {} }; } catch (e) { return { files: {} }; } }
   function sprSave(st) { try { localStorage.setItem('ascendSprites', JSON.stringify(st)); } catch (e) { } }
   // v8.4: art built into this version is newer than these older live copies, so the built-in pictures win
+  // Built-in art that is newer than any live copy on the sprites branch (v8.4, v8.5): each group lists [portrait folder, walk folder, ids].
   var BUILTIN_NEWER = { 'hero/face.webp': 1, 'hero/hero.webp': 1, 'walk/hero/original.webp': 1 };
-  ['orla', 'wenna', 'tavish', 'odda', 'fen', 'brisk'].forEach(function (id) { BUILTIN_NEWER['town/hollowfen/' + id + '.webp'] = 1; BUILTIN_NEWER['walk/town/hollowfen/' + id + '.webp'] = 1; });
+  [['town/hollowfen/', 'walk/town/hollowfen/', 'orla wenna tavish odda fen brisk'],
+   ['hero/portraits/', 'walk/hero/', 'emberbrawler frostmage shadowhuntress stormrogue sunknight tidewarden verdantranger voidseer'],
+   ['town/veyl/', 'walk/town/veyl/', 'corvin kestra lysa mirela netta ouma sela senna tamsin ysmay']].forEach(function (g) {
+    g[2].split(' ').forEach(function (id) { BUILTIN_NEWER[g[0] + id + '.webp'] = 1; BUILTIN_NEWER[g[1] + id + '.webp'] = 1; });
+  });
   function sprRebuild() {
     var base = ''; try { base = Native && Native.spriteBase ? Native.spriteBase() : ''; } catch (e) { base = ''; }
     if (window.ASCEND_WEB) return;
@@ -3068,7 +3073,7 @@
       '<div class="btns" style="margin-top:8px"><button class="btn ghost small" data-act="backup">Copy backup</button><button class="btn ghost small" data-act="restore">Paste a backup</button></div>' +
       (prefreshInfo() ? '<div class="btns" style="margin-top:8px"><button class="btn ghost small" data-act="prefreshback">Bring back my save from before Start fresh</button></div>' : '') +
       '<div class="btns" style="margin-top:8px"><button class="btn danger small" data-act="reset">Start fresh</button></div>' +
-      '<div class="muted center" style="margin-top:12px;font-size:11px">Ascend v8.4 \u00B7 an original app made with Claude</div>' +
+      '<div class="muted center" style="margin-top:12px;font-size:11px">Ascend v8.5 \u00B7 an original app made with Claude</div>' +
       '<div class="muted center" style="margin-top:6px;font-size:10.5px;line-height:1.5">Creature and interface icons from game-icons.net by Lorc, Delapouite and contributors (CC BY 3.0), recoloured with effects added. Fonts: Rajdhani and Inter (SIL Open Font License). Painted Mythos art (Brasko, Vixi, Owlu, Nylu, Rhenni, Zippi lines) made for Ascend with Canva\u2019s AI image tool.</div></div>';
     return h;
   };
@@ -3613,9 +3618,9 @@
   }
   function portraitModal(first, onDone) {
     var cur = first ? (S.player.portrait || 'original') : portraitId();
-    var h = '<div class="panel"><div class="ptitle">' + (first ? 'Choose Your Hunter' : 'Your Portrait') + '<small>' + (first ? 'Pick the face the System will know you by. You can change it later on Hero.' : 'Tap one to use it') + '</small></div><div class="pgrid">' +
+    var h = '<div class="panel"><div class="ptitle">' + (first ? 'Choose Your Hunter' : 'Your Character') + '<small>' + (first ? 'Pick the face the System will know you by. You can change it later on Hero.' : 'Tap one to use it') + '</small></div><div class="pgrid">' +
       PORTRAITS.map(function (x) { return '<div class="pcard' + (x.id === cur ? ' sel' : '') + '" data-pp="' + x.id + '"><img src="' + portraitUrl(x.id) + '" alt=""><span>' + esc(x.name) + '</span></div>'; }).join('') +
-      '</div><div class="btns"><button class="btn" data-x="ok">' + (first ? 'This is me' : 'Use this portrait') + '</button>' + (first ? '' : '<button class="btn ghost" data-x="no">Cancel</button>') + '</div>' +
+      '</div><div class="btns"><button class="btn" data-x="ok">' + (first ? 'This is me' : 'Use this character') + '</button>' + (first ? '' : '<button class="btn ghost" data-x="no">Cancel</button>') + '</div>' +
       (first && window.ASCEND_WEB ? '<div class="muted small center" style="margin-top:8px">Played before? <button class="btn ghost small" data-x="load">Load a backup</button></div>' : '') + '</div>';
     var o = openModal(h, { top: true });
     var ld = o.querySelector('[data-x=load]'); if (ld) ld.onclick = function () { webRestore(); };
@@ -3624,7 +3629,7 @@
     });
     o.querySelector('[data-x=ok]').onclick = function () {
       S.player.portrait = cur;
-      save(); closeModal(o); render(); if (!first) toast('Portrait updated'); if (onDone) onDone();
+      save(); closeModal(o); render(); if (!first) toast('Character updated: portrait, walk and battle look'); if (onDone) onDone();
     };
     var no = o.querySelector('[data-x=no]'); if (no) no.onclick = function () { closeModal(o); };
   }
@@ -4906,7 +4911,7 @@
   // finds, landmarks). Grounds meet with soft, irregular edges: the map is drawn on a grid shifted half a tile, and
   // each layer (path, water, deep water, tall grass, rock) is cut out by one of 16 corner masks. Trees stand off the
   // grid in mixed sizes so woods look like woods. Nothing here changes where you can walk.
-  var WA_VER = '84a';
+  var WA_VER = '85a';
   function PIC(n, sz) { return '<i class="pic" style="width:' + sz + 'px;height:' + sz + 'px;background-image:url(' + artUrl('world/i_' + n + '.webp') + '?v=' + WA_VER + ')"></i>'; }
   var WA = { tex: {}, props: {}, pad: {}, cut: {}, ncut: 0, masks: null, bw: {}, nbw: 0 };
   var WLAYER = { ground: 0, ground2: 1, path: 2, grass: 3, water: 4, deep: 5, rock: 6 };
