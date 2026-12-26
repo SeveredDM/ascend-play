@@ -2417,6 +2417,11 @@ input[type=checkbox], input[type=radio], input[type=range] { min-height: 0; acce
 .sysmsg .big, .sysmsg.lvl .big, .sysmsg.evo .big { font: 700 27px/31px var(--head); color: #ffc860; text-shadow: 0 0 22px rgba(255,110,40,.5); margin: 10px 0 8px; } .sysmsg .body { font-size: 15.5px; line-height: 1.5; color: #e6dcd4; }
 .spm .sp-back { position: absolute; left: 14px; top: 14px; background: rgba(30,26,27,.75); }
 .modal > .panel.spm { overflow: hidden; }
+.battle .rb.surgebtn, .battle .rb.finbtn { background: none !important; border: 0 !important; box-shadow: none !important; color: #ffd97a !important; }
+.b-dock .b-log:not(.open) { max-height: 60px; } .b-dock .b-log:not(.open) div:last-child { -webkit-line-clamp: 3; }
+.sealbtn b { white-space: nowrap; }
+@media (max-width: 375px) { .sealbtn { gap: 6px; } .sealbtn b { font-size: 16px; } .sealbtn img.cur-ic, .sealbtn img.cur-ic.seal-ic { width: 36px; height: 36px; } }
+.evo-row, .evo-line, .evo-grp { background: none; border: 0; }
 /* web build (iPhone Safari): reminders need the Android app; keep the notch clear */
 .row:has(> [data-act=notif]), .field:has([data-act=hours]), .field:has(#qs), .btns:has([data-act=testnotif]), [data-act=askperm] { display: none !important; }
 .panel:has(#rh) > .muted { display: none; }
