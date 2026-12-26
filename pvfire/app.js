@@ -313,13 +313,15 @@
     sysQueue.push({ title: title, big: big, body: body, kind: kind || '', onDone: onDone });
     if (!sysOpen) nextSys();
   }
+  // v9.0: headlines read as words, not shouting (names keep their capitals)
+  function calm(t) { t = String(t); return /[a-z]/.test(t) ? t : t.replace(/[A-Z][A-Z\u2019']+/g, function (w) { return /^(HP|MP|XP|STR|AGI|VIT|INT|PER)$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase(); }); }
   function nextSys() {
     var m = sysQueue.shift();
     if (!m) { sysOpen = false; return; }
     sysOpen = true;
     if (m.kind === 'lvl') { sfx('levelup'); buzz(120); } else if (m.kind === 'evo') { sfx('evolve'); buzz(200); }
     var o = openModal('<div class="panel"><div class="ptitle">' + esc(m.title) + '</div>' +
-      (m.big ? '<div class="big">' + esc(m.big) + '</div>' : '') +
+      (m.big ? '<div class="big">' + esc(calm(m.big)) + '</div>' : '') +
       '<div class="body">' + m.body + '</div><div style="margin-top:16px"><button class="btn gold block" data-act="sys-ok">Confirm</button></div></div>',
       { cls: 'sysmsg ' + m.kind, onClose: function () { if (m.onDone) { sysOpen = false; m.onDone(); if (sysQueue.length) setTimeout(nextSys, 60); } else setTimeout(nextSys, 60); } });
     o.querySelector('[data-act=sys-ok]').onclick = function () { closeModal(o); };
@@ -331,7 +333,7 @@
       if (e.type === 'level') {
         sysMsg('System', 'LEVEL UP!', 'You are now <b>Level ' + e.level + '</b>.<br>+' + (e.level <= 10 ? 3 : 2) + ' stat points to assign. HP and MP restored.' +
           (e.skill ? '<br><br>New skill unlocked: <b>' + esc(e.skill) + '</b>' : '') +
-          (e.level >= 120 && e.level % 10 === 0 ? '<br><br><b class="gold">Ascendant Mark ' + Math.min(14, (e.level - 110) / 10) + ' of 14</b>: +1% attack and max HP, for good.' : '') + (e.level === 250 ? '<br><br><b class="gold">LEVEL 250.</b> The top of the climb.' : '') +
+          (e.level >= 120 && e.level % 10 === 0 ? '<br><br><b class="gold">Ascendant Mark ' + Math.min(14, (e.level - 110) / 10) + ' of 14</b>: +1% attack and max HP, for good.' : '') + (e.level === 250 ? '<br><br><b class="gold">Level 250.</b> The top of the climb.' : '') +
           rankLevelNote(e.level) + jobChangeNote(e.level), 'lvl');
       } else if (e.type === 'daily') {
         sysMsg('Nightly Chest', 'ALL CLEAR', 'Every quest tonight is done. Your charge is full until ' + fmtHour(E.dayEnd()) + '.<br>Streak: <b class="gold">' + e.streak + ' night' + (e.streak === 1 ? '' : 's') + '</b><br><br>' +
@@ -380,7 +382,7 @@
   function enNextHtml() {
     var ms = E.energyNextIn(S); if (!ms) return '';
     var sec = Math.ceil(ms / 1000);
-    return '<small class="en-next">+1 in ' + Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2) + '</small>';
+    return '<small class="en-next">' + Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2) + '</small>';
   }
   function energyTick() {
     var before = S.player.energy, add = E.regenEnergy(S);
@@ -772,7 +774,7 @@
     var wb = E.weeklyBoss(S), names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     if (compact && !wb.available) return '';
     var pips = wb.days.map(function (d, i) { return '<span class="wpip' + (d.ok ? ' ok' : '') + (d.today ? ' now' : '') + (d.future ? ' fut' : '') + '">' + (d.ok ? '\u2713' : names[i]) + '</span>'; }).join('');
-    return '<div class="card weekly' + (wb.available ? ' ready' : '') + '"><div class="row"><div style="flex:1;min-width:0"><div class="eyebrow">WEEKLY BOSS' + (wb.available ? ' \u00B7 READY' : '') + '</div>' +
+    return '<div class="card weekly' + (wb.available ? ' ready' : '') + '"><div class="row"><div style="flex:1;min-width:0"><div class="eyebrow">Weekly boss' + (wb.available ? ' \u00B7 ready' : '') + '</div>' +
       '<div class="ct">' + esc(wb.available ? wb.name : wb.beatThisWeek ? 'Beaten this week' : 'Clear your dailies every day') + '</div>' +
       '<div class="small muted">' + (wb.available ? esc(wb.line) + ' Fight it before the week after ends.' : 'Finish all your daily quests every day this week, Monday to Sunday, to call it out. ' + wb.cleared + '/7 so far.') + '</div>' +
       '<div class="wpips">' + pips + '</div></div>' + (wb.available ? '<button class="btn gold" data-act="weekly">Fight</button>' : '') + '</div></div>';
@@ -1477,7 +1479,7 @@
         '<button class="btn ghost small" data-b="back"><span>Back</span><span></span></button></div>';
     } else {
       var we = E.catchTargets ? E.catchTargets(S, b)[0] : null;
-      var sealRow = we ? '<button class="sealbtn" data-b="catch" data-v="' + b.enemies.indexOf(we) + '"' + ((p.seals || 0) ? '' : ' disabled') + '>' + curIco('seal', 'seal-ic') + '<span><b>Throw seal</b>' + Math.round(E.catchChance(S, b, we) * 100) + '% chance, ' + (p.seals || 0) + ' left</span></button>' + ((p.lseals | 0) > 0 && E.lanternChance ? '<button class="sealbtn lantern" data-b="lcatch" data-v="' + b.enemies.indexOf(we) + '">' + curIco('lseal', 'seal-ic') + '<span><b>Lantern Seal</b>' + Math.round(E.lanternChance(S, b, we) * 100) + '% chance, ' + p.lseals + ' left</span></button>' : '') : '';
+      var sealRow = we ? '<button class="sealbtn" data-b="catch" data-v="' + b.enemies.indexOf(we) + '"' + ((p.seals || 0) ? '' : ' disabled') + '>' + curIco('seal', 'seal-ic') + '<span><b>Throw seal</b>' + Math.round(E.catchChance(S, b, we) * 100) + '%, ' + (p.seals || 0) + ' left</span></button>' + ((p.lseals | 0) > 0 && E.lanternChance ? '<button class="sealbtn lantern" data-b="lcatch" data-v="' + b.enemies.indexOf(we) + '">' + curIco('lseal', 'seal-ic') + '<span><b>Lantern Seal</b>' + Math.round(E.lanternChance(S, b, we) * 100) + '%, ' + p.lseals + ' left</span></button>' : '') : '';
       if (b.catchHold && we) {
         h = '<div class="b-hold"><div class="b-hold-t">' + esc(we.name) + ' is worn down. Auto battle is waiting for you.</div>' + '<div class="b-hold-s">' + sealRow + '</div>' +
           '<div class="b-cmd2"><button class="btn" data-b="holdmanual">Keep fighting</button><button class="btn" data-b="holdauto">Let auto finish</button></div></div>';
@@ -2034,7 +2036,7 @@
     if (ui.sellMode && clickable) extra = pick ? '<span class="sellbox' + (sel ? ' on' : '') + '">' + (sel ? '\u2713' : '') + '</span>' : '<span class="muted small">' + (eq ? 'worn' : 'locked') + '</span>';
     return '<div class="item' + (eq ? ' eq' : '') + (sel ? ' selected' : '') + '"' + (clickable ? ' data-act="' + (ui.sellMode ? (pick ? 'sellpick' : 'noop') : 'item') + '" data-arg="' + it.uid + '"' : '') + '>' + itemIconHtml(it) +
       '<div class="iinfo"><div class="iname" style="color:' + r.color + '">' + (it.locked ? '\uD83D\uDD12 ' : '') + (it.unique ? '\u2605 ' : '') + esc(it.name) + (it.plus ? ' <b class="plus-n">+' + it.plus + '</b>' : '') + (it.el ? ' ' + elBadge(it.el) : '') + (it.res ? ' <span class="muted small">' + E.ELEMENTS[it.res.el].icon + ' res</span>' : '') + '</div>' +
-      '<div class="imeta">' + E.tierName(it.tier) + ' ' + r.name + ' ' + esc((it.slot === 'weapon' ? E.WEAPON_TYPES : E.ARMOR_TYPES)[it.type].name) + (it.ilv ? ' \u00B7 Lv ' + it.ilv : '') + (it.ench ? ' \u00B7 <span class="gold">\u2726 ' + esc(it.ench.name) + '</span>' : '') + (eq ? ' \u00B7 <b class="gold">EQUIPPED</b>' : '') + '</div>' +
+      '<div class="imeta">' + E.tierName(it.tier) + ' ' + r.name + ' ' + esc((it.slot === 'weapon' ? E.WEAPON_TYPES : E.ARMOR_TYPES)[it.type].name) + (it.ilv ? ' \u00B7 Lv ' + it.ilv : '') + (it.ench ? ' \u00B7 <span class="gold">\u2726 ' + esc(it.ench.name) + '</span>' : '') + (eq ? ' \u00B7 <b class="gold">Equipped</b>' : '') + '</div>' +
       '<div class="imeta">' + mainStat(it) + ' ' + compareText(it) + '</div></div>' + (extra || '') + '</div>';
   }
   VIEWS.gear = function () {
@@ -2794,7 +2796,7 @@
   function jobChangeNote(level) {
     var t = Object.keys(E.CLASS_TIER_LEVEL || {}).map(Number).filter(function (x) { return E.CLASS_TIER_LEVEL && E.showLv(E.CLASS_TIER_LEVEL[x]) === level; })[0];
     if (!t) return '';
-    if (E.classChoice(S)) return '<br><br><b class="gold">JOB CHANGE AVAILABLE</b><br><small class="muted">Open Status, then Class, to choose.</small>';
+    if (E.classChoice(S)) return '<br><br><b class="gold">Job change available</b><br><small class="muted">Open Status, then Class, to choose.</small>';
     var nx = E.classNextUnlock(S);
     return nx && nx.job ? '<br><br><small class="muted">Your next job change opens when ' + esc(nx.job.name) + ' reaches job Lv ' + nx.job.need + ' (now ' + nx.job.have + ').</small>' : '';
   }
@@ -3749,7 +3751,7 @@
     var left = Math.max(0, x.endsAt - Date.now()), lt = left > 86400000 ? Math.floor(left / 86400000) + 'd ' + Math.floor((left % 86400000) / 3600000) + 'h' : fmtLeftShort(left);
     var nx = E.allyDef(x.next);
     h += '<div class="panel raid" style="--gc:' + ec + '"><div class="raid-top">' + artImg(spiritArt(x.id, 2), 120, 'raid-art') +
-      '<div style="flex:1;min-width:0"><div class="eyebrow">ZODIAC RAID \u00B7 ' + elName(x.el) + '</div><div class="ct">' + esc(x.name) + '</div>' +
+      '<div style="flex:1;min-width:0"><div class="eyebrow">Zodiac raid \u00B7 ' + elName(x.el) + '</div><div class="ct">' + esc(x.name) + '</div>' +
       '<div class="small muted">' + esc(d.desc) + '</div><div class="small" style="margin-top:4px">Lv ' + E.showLv(x.level) + ' \u00B7 ' + x.maxHp.toLocaleString() + ' HP \u00B7 rages below 25% HP</div>' +
       '<div class="small muted">Leaves in ' + lt + '. Next: ' + esc(nx.name.split(',')[0]) + '.</div></div></div>';
     if (x.locked) return h + '<div class="center muted" style="margin-top:8px">Raids open at Lv ' + E.showLv(x.unlockLvl) + '.</div></div>';
@@ -3811,7 +3813,7 @@
     var x = E.guildInfo(S), h = '';
     if (!x.joined) {
       h += '<div class="panel guild-join"><div class="row"><img class="npc-face" src="' + npcFaceUrl('maren') + '" alt="">' +
-        '<div style="flex:1;min-width:0"><div class="eyebrow">THE LANTERN GUILD</div><div class="ct">Join the Guild</div>' +
+        '<div style="flex:1;min-width:0"><div class="eyebrow">The Lantern Guild</div><div class="ct">Join the Guild</div>' +
         '<div class="small muted">Maren Oake: "The Guild keeps the lanterns lit in Veyl Harbor. Everything you do out there earns merit. Climb high enough and you\u2019ll run the place."</div></div></div>' +
         '<div class="btns"><button class="btn block gold" data-act="gjoin"' + (x.canJoin ? '' : ' disabled') + '>' + (x.canJoin ? 'Join as a Recruit' : 'Opens at Lv ' + E.showLv(x.joinLvl)) + '</button></div></div>';
       h += guildLadder(x, -1);
@@ -3819,7 +3821,7 @@
     }
     var nx = x.next, pct = nx ? Math.min(1, (x.merit - x.prev.merit) / Math.max(1, nx.merit - x.prev.merit)) : 1, pr = x.promote;
     h += '<div class="panel guild-top"><div class="row"><div class="g-emblem r' + x.rank + '">' + GI('guarded-tower', '#ffd36a', 34) + '<b>' + (x.rank + 1) + '</b></div>' +
-      '<div style="flex:1;min-width:0"><div class="eyebrow">LANTERN GUILD \u00B7 VEYL HARBOR</div><div class="ct">' + esc(x.rankName) + '</div>' +
+      '<div style="flex:1;min-width:0"><div class="eyebrow">Lantern Guild \u00B7 Veyl Harbor</div><div class="ct">' + esc(x.rankName) + '</div>' +
       '<div class="small">' + x.merit.toLocaleString() + ' merit' + (nx ? ' \u00B7 next: ' + esc(nx.name) + ' at ' + nx.merit.toLocaleString() + ' and Lv ' + E.showLv(nx.lvl) : ' \u00B7 you lead the Guild') + '</div></div></div>' +
       (nx ? '<div class="xpbar g-bar"><i style="width:' + (pct * 100).toFixed(1) + '%"></i></div>' : '');
     if (nx && pr.ok && x.examiner) {
@@ -3912,9 +3914,9 @@
     var pn = E.personNote ? E.personNote(S, town, id) : null, bioh = '';
     if (pn) bioh = '<div class="person-bio">' + (pn.bio ? '<div class="small">' + esc(pn.bio) + '</div>' : '') + (pn.line ? '<div class="tiny gold">' + esc(pn.line) + '</div>' : '') +
       '<div class="tiny muted">Lives in ' + esc(pn.homeName) + (pn.kin ? ' \u00B7 ' + esc(pn.kin.rel.charAt(0).toUpperCase() + pn.kin.rel.slice(1)) + ': ' + esc(pn.kin.name) + ', ' + esc(pn.kin.town) : '') + '</div></div>';
-    if (ei && ei.offer) erh += '<div class="errand"><div class="eyebrow">ERRAND</div><div class="small">\u201C' + esc(ei.offer.text) + '\u201D</div><div class="tiny muted">Reward: \u25C6 ' + ei.offer.cr + ' and ' + ei.offer.xp + ' XP' + (S.guild ? ', plus guild merit' : '') + '</div>' +
+    if (ei && ei.offer) erh += '<div class="errand"><div class="eyebrow">Errand</div><div class="small">\u201C' + esc(ei.offer.text) + '\u201D</div><div class="tiny muted">Reward: \u25C6 ' + ei.offer.cr + ' and ' + ei.offer.xp + ' XP' + (S.guild ? ', plus guild merit' : '') + '</div>' +
       (ei.full ? '<div class="tiny gold">You are carrying ' + E.ERRAND_MAX + ' errands already.</div>' : '<div class="btns"><button class="btn small gold" data-act="erracc" data-arg="' + town + '/' + id + '">I\u2019ll do it</button></div>') + '</div>';
-    else if (ei && ei.active) erh += '<div class="errand' + (ei.ready ? ' ready' : '') + '"><div class="eyebrow">YOUR ERRAND</div><div class="small">' + esc(ei.active.text) + '</div>' +
+    else if (ei && ei.active) erh += '<div class="errand' + (ei.ready ? ' ready' : '') + '"><div class="eyebrow">Your errand</div><div class="small">' + esc(ei.active.text) + '</div>' +
       (ei.active.k === 'deliver' || ei.active.k === 'travel' ? '<div class="tiny ' + (ei.ready ? 'green' : 'muted') + '">' + (ei.ready ? 'Delivered.' : 'Carrying ' + esc(ei.active.item) + ' for ' + esc(ei.active.targetName) + (ei.active.ttown && ei.active.ttown !== town ? ' in ' + esc(E.TOWNS[ei.active.ttown].name) : '') + '.') + '</div>' : ei.active.k === 'fetch' ? '<div class="tiny ' + (ei.ready ? 'green' : 'muted') + '">' + (ei.ready ? 'You have ' + esc(ei.active.item) + '.' : 'Find ' + esc(ei.active.place) + ' ' + esc(ei.active.where) + '. It is marked on your map.') + '</div>' : '<div class="bar sp"><i style="width:' + Math.round(ei.prog / ei.need * 100) + '%"></i></div><div class="tiny muted">' + ei.prog + ' / ' + ei.need + '</div>') +
       '<div class="btns">' + (ei.ready ? '<button class="btn small gold" data-act="errdone" data-arg="' + town + '/' + id + '">Hand it in</button>' : '<button class="btn small ghost" data-act="errdrop" data-arg="' + town + '/' + id + '">Give up</button>') + '</div></div>';
     erh += anglerHtml(town, id);
@@ -3923,7 +3925,7 @@
       '<div class="btns"><button class="btn small ghost" data-act="gdismiss" data-arg="' + town + '/' + id + '">Let them go</button></div>';
     else if (x.can) rec = '<div class="btns"><button class="btn block gold" data-act="grecruit" data-arg="' + town + '/' + id + '">Recruit \u00B7 \u25C6 ' + x.cost + '</button></div>';
     else if (x.why) rec = '<div class="small muted">' + esc(x.why) + '</div>';
-    var o = openModal('<div class="panel person"><div class="person-top">' + townFace(town, id, 'person-face') + '<div><div class="eyebrow">' + esc(E.TOWNS[town].name).toUpperCase() + '</div><div class="ct">' + esc(p0.name) + '</div>' +
+    var o = openModal('<div class="panel person"><div class="person-top">' + townFace(town, id, 'person-face') + '<div><div class="eyebrow">' + esc(E.towns[town].name) + '</div><div class="ct">' + esc(p0.name) + '</div>' +
       '<div class="small muted">' + esc(p0.role) + '</div><div style="margin-top:4px">' + typeChip(p0.type) + ' ' + elName(p0.el) + '</div></div></div>' +
       '<div class="person-line">' + esc(r.line) + '</div>' + bioh + (r.gift ? '<div class="small gold">They press ' + r.gift + ' crystals into your hand. "For luck."</div>' : '') + erh +
       (p0.rank >= 0 ? '<div class="tiny muted" style="margin:6px 0">' + esc(T.desc) + (x.have ? '' : ' Joins at Lv ' + Math.max(1, p0.lvl) + '.') + '</div>' : '') + rec +
@@ -4072,13 +4074,13 @@
     gi.breaks.forEach(function (b) {
       var g = E.GATES[b.gi];
       h += '<div class="card rift brk" style="--gc:#ff3b4a"><div class="rift-glow"></div><div class="row">' + GI('dread-skull', '#ff6a8a', 34) +
-        '<div style="flex:1;min-width:0"><div class="eyebrow">DUNGEON BREAK · ' + esc(b.region.toUpperCase()) + '</div><div class="ct">' + esc(g.name) + ' broke open</div>' +
+        '<div style="flex:1;min-width:0"><div class="eyebrow">Dungeon break · ' + esc(b.region) + '</div><div class="ct">' + esc(g.name) + ' broke open</div>' +
         '<div class="muted small">' + b.left + ' of ' + b.of + ' escaped packs still loose (red skulls on the map). Shop prices are up until it ends.</div></div></div></div>';
     });
     gi.rifts.filter(function (r) { return r.unstable && r.seen; }).forEach(function (r) {
       var g = E.GATES[r.gi];
       h += '<div class="card rift" style="--gc:#ff8a3a"><div class="rift-glow"></div><div class="row">' + GI('magic-portal', '#ff8a3a', 34) +
-        '<div style="flex:1;min-width:0"><div class="eyebrow">UNSTABLE RIFT · BREAKS IN <span class="ev-clock" data-end="' + (Date.now() + r.left) + '">' + fmtLeftShort(r.left) + '</span></div><div class="ct">' + esc(g.name) + '</div>' +
+        '<div style="flex:1;min-width:0"><div class="eyebrow">Unstable rift · breaks in <span class="ev-clock" data-end="' + (Date.now() + r.left) + '">' + fmtLeftShort(r.left) + '</span></div><div class="ct">' + esc(g.name) + '</div>' +
         '<div class="muted small">In ' + esc(r.region) + '. Beat its boss before it breaks. Sealing it pays extra Gate Stone.</div></div></div></div>';
     });
     return h;
@@ -4096,7 +4098,7 @@
   function dunContinueCard() {
     var run = S.dungeon; if (!run || run.v !== 2) return '';
     var g = E.GATES[run.gi], pr = E.dungeonProgress(S);
-    return '<div class="card dcont" style="--gc:' + g.color + '"><div class="row"><div style="flex:1;min-width:0"><div class="eyebrow">INSIDE A GATE' + (run.hard ? ' \u00B7 HARD' : '') + '</div><div class="ct">' + esc(g.name) + '</div>' +
+    return '<div class="card dcont" style="--gc:' + g.color + '"><div class="row"><div style="flex:1;min-width:0"><div class="eyebrow">Inside a gate' + (run.hard ? ' \u00B7 hard' : '') + '</div><div class="ct">' + esc(g.name) + '</div>' +
       '<div class="dbar" style="margin-top:6px"><i style="width:' + pr.pct + '%"></i></div><div class="muted small">Explored ' + pr.pct + '%</div></div>' +
       '<button class="btn gold" data-act="dopen">Continue</button></div></div>';
   }
@@ -4441,12 +4443,12 @@
     dunEl.style.setProperty('--gc', gc);
     dunEl.classList.toggle('crimson', !!run.crimson); dunEl.classList.toggle('hollow', !!run.hollow); dunEl.classList.toggle('final', !!run.final);
     var title = run.final && window.finalAreaName ? window.finalAreaName() : g.name;
-    var h = '<div class="d-top"><div class="rank-badge small">' + (run.final ? '\u2726' : E.tierNum(g.rank)) + '</div><div style="flex:1;min-width:0"><div class="gn">' + esc(title) + (run.hard ? ' <span class="hardtag">HARD</span>' : '') + (run.unstable ? ' <span class="hardtag unst">UNSTABLE</span>' : '') + '</div>' +
+    var h = '<div class="d-top"><div class="rank-badge small">' + (run.final ? '\u2726' : E.tierNum(g.rank)) + '</div><div style="flex:1;min-width:0"><div class="gn">' + esc(title) + (run.hard ? ' <span class="hardtag">HARD</span>' : '') + (run.unstable ? ' <span class="hardtag unst">Unstable</span>' : '') + '</div>' +
       '<div class="dbar"><i id="dtopbar" style="width:' + pr.pct + '%"></i></div><div class="wv" id="dtopline">' + esc((here ? here.name : '').toUpperCase()) + ' \u00B7 EXPLORED ' + pr.pct + '%</div></div>' +
       '<button class="spd" data-x="dleave">' + (run.crimson ? '\uD83D\uDD12 Sealed' : 'Leave') + '</button></div>' +
-      (run.crimson ? '<div class="dtwist crimson"><b>CRIMSON SEAL</b> No leaving and no running until the boss falls. Stronger foes, bigger rewards.</div>' : '') +
-      (run.hollow ? '<div class="dtwist hollow"><b>HOLLOW DEPTH</b> A second dungeon under ' + esc(g.name) + '. ' + (rule ? '<b>' + esc(rule.name) + ':</b> ' + esc(rule.text) : '') + '</div>' : '') +
-      (run.unstable ? '<div class="dtwist unst"><b>UNSTABLE</b> This Gate is close to breaking. Beat its boss to seal it for good.</div>' : '') +
+      (run.crimson ? '<div class="dtwist crimson"><b>Crimson seal</b> No leaving and no running until the boss falls. Stronger foes, bigger rewards.</div>' : '') +
+      (run.hollow ? '<div class="dtwist hollow"><b>Hollow depth</b> A second dungeon under ' + esc(g.name) + '. ' + (rule ? '<b>' + esc(rule.name) + ':</b> ' + esc(rule.text) : '') + '</div>' : '') +
+      (run.unstable ? '<div class="dtwist unst"><b>Unstable</b> This Gate is close to breaking. Beat its boss to seal it for good.</div>' : '') +
       '<div class="dtview" id="dtview"><div class="dtinner" id="dtinner" style="width:' + cave.W * DT + 'px;height:' + cave.H * DT + 'px">' +
       '<canvas id="dtcanvas" width="' + cave.W * DSRC + '" height="' + cave.H * DSRC + '" style="width:' + cave.W * DT + 'px;height:' + cave.H * DT + 'px"></canvas><div id="dtmarks"></div>' +
       walkerHtml('dthero', heroWalkUrl(), run.x, run.y, run.dir || 'up', '', 'herow') + '</div>' +
@@ -4509,7 +4511,7 @@
     known.sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0) || a.hunt.lvl - b.hunt.lvl; }).forEach(function (x) {
       var d = x.def, nm = d.name.split(',')[0];
       h += '<div class="card trial legend" style="--gc:' + d.color + '"><div class="row">' + artImg(spiritArt(x.id, x.done ? 0 : 2), 84) +
-        '<div style="flex:1;min-width:0"><div class="eyebrow">' + (x.done ? 'LEGEND BOUND' : 'LEGEND HUNT \u00B7 STEP ' + Math.min(5, x.step + 1) + ' OF 5') + '</div><div class="ct">' + esc(nm) + '</div>' +
+        '<div style="flex:1;min-width:0"><div class="eyebrow">' + (x.done ? 'Legend bound' : 'legend hunt \u00B7 step ' + Math.min(5, x.step + 1) + ' of 5') + '</div><div class="ct">' + esc(nm) + '</div>' +
         '<div class="small">' + rarChip(d.rarity) + ' ' + elName(d.el) + ' \u00B7 ' + esc(x.regionName) + '</div>' +
         (x.done ? '' : '<div class="small muted" style="margin-top:3px">\u201C' + esc(x.rumor) + '\u201D</div>') + '</div></div>';
       if (!x.done) {
@@ -4543,7 +4545,7 @@
     E.contractBoard(S).forEach(function (c) {
       var x = E.ELEMENTS[c.el], r = c.reward, g = E.GATES[c.gate];
       h += '<div class="card contract" style="--gc:' + x.color + '"><div class="row"><div class="c-ic">' + GI(c.icon, x.color, 30) + '</div>' +
-        '<div style="flex:1;min-width:0"><div class="eyebrow">' + esc(E.CONTRACT_TYPES[c.type].name.toUpperCase()) + (c.firstToday ? ' \u00B7 <span class="green">BONUS</span>' : '') + '</div><div class="ct">' + esc(g.name) + '</div>' +
+        '<div style="flex:1;min-width:0"><div class="eyebrow">' + esc(E.contract_types[c.type].name) + (c.firstToday ? ' \u00B7 <span class="green">bonus</span>' : '') + '</div><div class="ct">' + esc(g.name) + '</div>' +
         '<div class="muted small">' + esc(c.desc) + '</div><div class="small" style="margin-top:3px">' + elName(c.el) + ' \u00B7 <span class="shard">\u2B22 ' + Math.round(r.shards * (c.firstToday ? 1.5 : 1)) + '</span> \u00B7 <span class="gold">\u25C6 ' + r.cr + '</span> \u00B7 +' + r.xp + ' XP</div></div>' +
         '<button class="btn small" data-act="contract" data-arg="' + c.id + '"' + (p.energy < c.cost ? ' disabled' : '') + '>Start<br>\u03DF ' + c.cost + '</button></div></div>';
     });
@@ -4676,7 +4678,7 @@
     else {
       var q = x.q, rw = q.reward;
       body += '<p class="talk">' + esc(x.st.on ? q.ask : n.greet) + '</p>' + (x.st.on ? '' : '<p class="talk">' + esc(q.ask) + '</p>') +
-        '<div class="sq">' + (x.daily ? '<div class="eyebrow">DAILY QUEST \u00B7 RESETS WITH YOUR DAY</div>' : '') + '<div class="row"><b>' + esc(q.title) + '</b><span class="spacer"></span><span class="small">' + (x.st.on || /level|spirits|streak|gate/.test(q.goal.t) ? x.have + ' / ' + x.need : 'Not started') + '</span></div>' +
+        '<div class="sq">' + (x.daily ? '<div class="eyebrow">Daily quest \u00B7 resets with your day</div>' : '') + '<div class="row"><b>' + esc(q.title) + '</b><span class="spacer"></span><span class="small">' + (x.st.on || /level|spirits|streak|gate/.test(q.goal.t) ? x.have + ' / ' + x.need : 'Not started') + '</span></div>' +
         '<div class="bar sp"><i style="width:' + (x.need ? x.have / x.need * 100 : 0) + '%"></i></div>' +
         '<div class="small muted" style="margin-top:6px">Reward: ' + [rw.cr ? '\u25C6 ' + rw.cr : '', rw.xp ? '+' + rw.xp + ' XP' : '', rw.shards ? '\u2B22 ' + rw.shards : '', rw.potions ? rw.potions + ' potion' + (rw.potions > 1 ? 's' : '') : '', rw.tonics ? rw.tonics + ' tonic' + (rw.tonics > 1 ? 's' : '') : '', rw.item ? rw.item + ' gear' : ''].filter(Boolean).join(' \u00B7 ') + '</div></div>';
       btn = x.ready ? '<button class="btn block gold" data-x="claim">Turn in</button>' : !x.st.on ? '<button class="btn block" data-x="accept">Accept</button>' : '';
@@ -5189,21 +5191,21 @@
       '<div class="mactwrap" id="mactwrap">' + mapActHtml() + '</div>' + qlogBtn() + '</div>';
     if (mk && mk.out) {
       var oi = E.outInfo(S, mk);
-      h += '<div class="panel mapact" style="--gc:' + ({ fish: '#7fd4ff', camp: '#ff9a4a', lookout: '#ffd36a', herbs: '#5fd38a', ore: '#9fe8ff' }[mk.kind]) + '"><div class="row"><div style="flex:1;min-width:0"><div class="eyebrow">' + esc((oi.region.name || '').toUpperCase()) + '</div><div class="ct">' + esc(oi.name) + '</div><div class="small muted">' + esc(oi.desc) + '</div>' +
+      h += '<div class="panel mapact" style="--gc:' + ({ fish: '#7fd4ff', camp: '#ff9a4a', lookout: '#ffd36a', herbs: '#5fd38a', ore: '#9fe8ff' }[mk.kind]) + '"><div class="row"><div style="flex:1;min-width:0"><div class="eyebrow">' + esc((oi.region.name || '')) + '</div><div class="ct">' + esc(oi.name) + '</div><div class="small muted">' + esc(oi.desc) + '</div>' +
         (mk.kind === 'fish' && E.fishInfo(S).rod ? '<div class="tiny muted">' + fishLine() + '</div>' : '') + '</div>' + (mk.kind === 'fish' && E.fishInfo(S).n ? '<button class="btn small ghost" data-act="fishlog">Fish log</button>' : '') + '</div></div>';
     } else if (mk && /chest|lore|shrine|nest/.test(mk.kind)) {
       var pi = E.poiInfo(S, mk), pn = { chest: pi.unique ? 'Hidden chest' : 'Treasure chest', lore: 'Lore stone', shrine: 'Old shrine', nest: 'Mythos nest' }[mk.kind];
       var pdesc = mk.kind === 'chest' ? (pi.done ? (mk.fixed ? 'Empty. You took what was hidden here.' : 'Empty. It refills tomorrow somewhere new.') : pi.unique ? 'Something unique is inside.' : 'Crystals and loot inside. Chests move and refill every day.') : mk.kind === 'lore' ? (pi.done ? esc(pi.text) : 'Words are carved into the stone.') :
         mk.kind === 'shrine' ? (pi.done ? 'The shrine has already blessed you.' : 'A blessing of +1 ' + pi.stat + ', once.') : (pi.done ? 'The nest is quiet until tomorrow.' : 'A rare Mythos is sleeping here. Once a day.');
-      h += '<div class="panel mapact" style="--gc:#ffd36a"><div class="row"><div style="flex:1;min-width:0"><div class="eyebrow">' + esc((pi.region ? pi.region.name : '').toUpperCase()) + '</div><div class="ct">' + pn + '</div><div class="small muted">' + pdesc + '</div></div>' +
+      h += '<div class="panel mapact" style="--gc:#ffd36a"><div class="row"><div style="flex:1;min-width:0"><div class="eyebrow">' + esc((pi.region ? pi.region.name : '')) + '</div><div class="ct">' + pn + '</div><div class="small muted">' + pdesc + '</div></div>' +
         '</div></div>';
     } else if (mk && mk.kind === 'gate') {
       var g = E.GATES[mk.gate], gi = mk.gate;
-      h += '<div class="panel mapact" style="--gc:' + g.color + '"><div class="row"><div><div class="eyebrow">' + (mk.rift ? (mk.rift.unstable ? 'UNSTABLE RIFT' : 'RIFT') + ' \u00B7 CLOSES IN ' + fmtLeftShort(Math.max(0, (mk.rift.unstable ? mk.rift.breakAt : mk.rift.ends) - Date.now())).toUpperCase() : 'GATE') + ' \u00B7 LV ' + g.rec + '+</div><div class="ct">' + esc(g.name) + '</div></div><span class="spacer"></span>' +
+      h += '<div class="panel mapact" style="--gc:' + g.color + '"><div class="row"><div><div class="eyebrow">' + (mk.rift ? (mk.rift.unstable ? 'Unstable rift' : 'rift') + ' \u00B7 closes in ' + fmtLeftShort(Math.max(0, (mk.rift.unstable ? mk.rift.breakAt : mk.rift.ends) - Date.now())) : 'gate') + ' \u00B7 LV ' + g.rec + '+</div><div class="ct">' + esc(g.name) + '</div></div><span class="spacer"></span>' +
         (E.hardUnlocked(S, gi) ? '<button class="btn small hardbtn" data-act="enterhard" data-arg="' + gi + '">Hard</button>' : '') + '</div></div>';
     } else if (mk && mk.kind === 'lair') {
       var li = E.legendInfo ? E.legendInfo(S).filter(function (x) { return x.id === mk.hunt; })[0] : null;
-      if (li && li.known && !li.done) h += '<div class="panel mapact" style="--gc:' + E.ELEMENTS[li.def.el].color + '"><div class="eyebrow">LEGEND\u2019S LAIR</div><div class="ct">' + esc(li.hunt.lair.charAt(0).toUpperCase() + li.hunt.lair.slice(1)) + '</div><div class="small muted">' +
+      if (li && li.known && !li.done) h += '<div class="panel mapact" style="--gc:' + E.ELEMENTS[li.def.el].color + '"><div class="eyebrow">Legend\u2019s lair</div><div class="ct">' + esc(li.hunt.lair.charAt(0) + li.hunt.lair.slice(1)) + '</div><div class="small muted">' +
         (li.step >= 4 ? 'It is here. Face it when you are ready.' : 'Signs of ' + esc(li.def.name.split(',')[0]) + ' are everywhere. Finish the earlier steps of its hunt first.') + '</div></div>';
     }
     // v7.8 QoL: the how-to line shows only while you are new (fewer than 6 Mythos); after that it's one line of what a fight costs
@@ -5473,7 +5475,7 @@
     // errands from townsfolk
     var er = []; try { er = E.errandList ? E.errandList(S) : []; } catch (e) { }
     if (er.length) {
-      any = true; h += '<div class="eyebrow">ERRANDS</div>';
+      any = true; h += '<div class="eyebrow">Errands</div>';
       er.forEach(function (x) {
         var who = E.townPerson ? E.townPerson(x.e.town, x.e.id) : null, town = E.TOWNS && E.TOWNS[x.e.town];
         var n = x.e.need, tn = town ? town.name : 'town', todo = {
@@ -5491,14 +5493,14 @@
     try {
       var fi = E.fishInfo ? E.fishInfo(S) : null, pa = fi && fi.pole ? E.anglerInfo(S, 'veyl', 'netta') : null;
       if (pa && pa.state === 'active') {
-        any = true; h += '<div class="eyebrow">FISHING</div>';
+        any = true; h += '<div class="eyebrow">Fishing</div>';
         h += qrow('Make your own pole', 'For Netta Brine, Veyl Harbor', (pa.willow ? 1 : 0) + pa.wins, 4, pa.ready, 'Fishing', pa.ready ? 'Done: go back to Netta in Veyl Harbor' : (pa.willow ? '' : 'Cut a willow switch at the herb patch in Burrow Meadows (' + herbWhere() + '). ') + (pa.wins >= 3 ? '' : 'Win ' + (3 - pa.wins) + ' more wild ' + (3 - pa.wins === 1 ? 'fight' : 'fights') + ' for hook bone.'));
       }
     } catch (e) { }
     // v7.8.3: smiths' requests
     try {
       var sa = E.smithActive ? E.smithActive(S) : [];
-      if (sa.length) { any = true; h += '<div class="eyebrow">SMITHS</div>'; sa.forEach(function (x) {
+      if (sa.length) { any = true; h += '<div class="eyebrow">Smiths</div>'; sa.forEach(function (x) {
         var q = x.info, tn = (E.TOWNS[x.town] || {}).name || 'town';
         h += qrow('Request for ' + x.smith, 'Reward: ' + q.reward + (q.fee ? ' (forging fee \u25C6 ' + q.fee + ')' : ''), q.have, q.need, q.ready, 'Smith',
           q.ready ? 'Done: bring them to ' + x.smith.split(' ')[0] + ' in ' + tn : 'Bring ' + q.need + ' ' + q.parts + ' from ' + q.mythos + ' in ' + q.place, '');
@@ -5508,7 +5510,7 @@
     var sq = [];
     (E.NPCS || []).forEach(function (n) { try { var q = E.npcQuest(S, n.id); if (q && q.q && q.st && q.st.on) sq.push(q); } catch (e) { } });
     if (sq.length) {
-      any = true; h += '<div class="eyebrow">SIDE QUESTS</div>';
+      any = true; h += '<div class="eyebrow">Side quests</div>';
       sq.forEach(function (q) {
         var g = q.q.goal || {}, todo = q.ready ? 'Done: go back to ' + (q.npc ? q.npc.name : 'them') + ' in Veyl Harbor for your reward' : qGoal(g.t, g.n, g.n);
         h += qrow(q.q.title || q.q.name || 'Quest', 'From ' + (q.npc ? q.npc.name : 'a townsperson') + (q.daily ? ' \u00B7 daily quest' : ''), q.have, q.need, q.ready, 'Side', todo, q.ready ? '<button class="btn small gold" data-act="qturn" data-arg="' + 'n:' + q.npc.id + '">Turn in</button>' : '');
@@ -5517,7 +5519,7 @@
     // v5.9 legend hunts that have started
     try {
       var lh = E.legendInfo ? E.legendInfo(S).filter(function (x) { return x.known && !x.done; }) : [];
-      if (lh.length) { any = true; h += '<div class="eyebrow">LEGEND HUNTS</div>'; lh.forEach(function (x) {
+      if (lh.length) { any = true; h += '<div class="eyebrow">Legend hunts</div>'; lh.forEach(function (x) {
         var cur = x.steps[Math.min(4, x.step)], rd = x.canOffer || x.canFight;
         h += qrow(x.def.name.split(',')[0], 'Step ' + (x.step + 1) + ' of 5 \u00B7 ' + cur.name, 0, 0, rd, 'Legend', cur.text, '<button class="btn small' + (rd ? ' gold' : '') + '" data-act="golegends">Open</button>');
       }); }
@@ -5526,18 +5528,18 @@
     try {
       var next = null, lockd = null;
       (E.STORY || []).forEach(function (ch) { if (next) return; var open = E.reqMet(S, ch.req), read = S.story && S.story.read && S.story.read[ch.id]; if (open && !read) next = ch; else if (!open && !lockd) lockd = ch; });
-      if (next || lockd) { any = true; h += '<div class="eyebrow">STORY</div>' + (next ? qrow(next.title, 'A new chapter is ready.', 0, 0, true, 'Story', 'Read it in Journey > Story', '<button class="btn small gold" data-act="qturn" data-arg="' + 's:' + next.id + '">Read</button>') : qrow(lockd.title, 'The next chapter of the story.', 0, 0, false, 'Story', 'To unlock: ' + (E.reqText ? E.reqText(lockd.req) : 'grow stronger'))); }
+      if (next || lockd) { any = true; h += '<div class="eyebrow">Story</div>' + (next ? qrow(next.title, 'A new chapter is ready.', 0, 0, true, 'Story', 'Read it in Journey > Story', '<button class="btn small gold" data-act="qturn" data-arg="' + 's:' + next.id + '">Read</button>') : qrow(lockd.title, 'The next chapter of the story.', 0, 0, false, 'Story', 'To unlock: ' + (E.reqText ? E.reqText(lockd.req) : 'grow stronger'))); }
     } catch (e) { }
     // bounties
     try {
       E.bountyEnsure(S); var bl = [];
       [0, 1].forEach(function (slot) { E.bounties(S, slot).forEach(function (b) { if (b && !b.claimed) bl.push([slot, b]); }); });
-      if (bl.length) { any = true; h += '<div class="eyebrow">BOUNTIES</div>'; bl.forEach(function (x) { h += qrow(x[0] ? 'Weekly bounty' : 'Daily bounty', x[1].done ? 'Claim the reward in Journey > Rewards.' : 'Resets ' + (x[0] ? 'each week' : 'each day') + '.', x[1].have, x[1].need, x[1].done, x[0] ? 'Weekly' : 'Daily', x[1].done ? 'Done: ' + x[1].text : x[1].text, x[1].done ? '<button class="btn small gold" data-act="qturn" data-arg="' + 'b:' + x[0] + ':' + x[1].i + '">Claim</button>' : ''); }); }
+      if (bl.length) { any = true; h += '<div class="eyebrow">Bounties</div>'; bl.forEach(function (x) { h += qrow(x[0] ? 'Weekly bounty' : 'Daily bounty', x[1].done ? 'Claim the reward in Journey > Rewards.' : 'Resets ' + (x[0] ? 'each week' : 'each day') + '.', x[1].have, x[1].need, x[1].done, x[0] ? 'Weekly' : 'Daily', x[1].done ? 'Done: ' + x[1].text : x[1].text, x[1].done ? '<button class="btn small gold" data-act="qturn" data-arg="' + 'b:' + x[0] + ':' + x[1].i + '">Claim</button>' : ''); }); }
     } catch (e) { }
     // guild board
     try {
       var gi = E.guildInfo ? E.guildInfo(S) : null;
-      if (gi && gi.joined && gi.board && gi.board.length) { any = true; h += '<div class="eyebrow">GUILD BOARD</div>'; gi.board.forEach(function (o) {
+      if (gi && gi.joined && gi.board && gi.board.length) { any = true; h += '<div class="eyebrow">Guild board</div>'; gi.board.forEach(function (o) {
         var todo = o.done ? 'Done for today' : o.kind === 'hunt' ? 'Hunt down the ' + o.foe + ' from the guild board (' + o.energy + ' energy)' : o.kind === 'donate' ? 'Pay \u25C6 ' + o.cost + ' crystals at the guild board' : 'Hand over ' + o.cost + ' Forge Shards at the guild board';
         h += qrow(o.title, o.text + ' \u00B7 +' + o.merit + ' merit', 0, 0, o.done, 'Guild', todo, o.done ? '' : '<button class="btn small " data-act="qturn" data-arg="' + 'g:' + o.i + '">' + (o.kind === 'hunt' ? 'Hunt' : 'Hand over') + '</button>'); }); }
     } catch (e) { }
@@ -5902,7 +5904,7 @@
     if (!twWalkable(m, w.x, w.y) && !twDoorAt(m, w.x, w.y)) { w.x = m.start[0]; w.y = m.start[1]; }
     var bg = kind === 'guild' && window.TOWNMAPS['guild@t0'] ? 'map/in_guild_t' + guildTier() + '.webp' : kind ? 'map/in_' + kind + '_' + tid + '.webp' : 'map/town_' + tid + '.webp';
     // v7.8: the same slim bar as the world map, so the town map gets the room (the walking tip lives in the town's welcome note)
-    var h = '<div class="panel maphead slim"><div class="mh-row"><div class="mh-txt"><div class="eyebrow">' + (kind ? esc(window.TOWNMAPS[tid].name).toUpperCase() : 'TOWN \u00B7 SAFE') + '</div><div class="ct">' + esc(placeName(m, tid, kind)) + '</div></div>' +
+    var h = '<div class="panel maphead slim"><div class="mh-row"><div class="mh-txt"><div class="eyebrow">' + (kind ? esc(window.townmaps[tid].name) : 'town \u00B7 safe') + '</div><div class="ct">' + esc(placeName(m, tid, kind)) + '</div></div>' +
       '<div class="mh-btns">' + (kind ? '<button class="btn small ghost" data-act="twout" title="Go outside">' + PIC('gate', 20) + '<span>Outside</span></button>' : '<button class="btn small" data-act="worldmap" title="World map">' + PIC('map', 20) + '<span>Map</span></button><button class="btn small ghost" data-act="twleave" title="Leave town">' + PIC('travel', 20) + '<span>Leave</span></button>') + '</div></div></div>';
     h += '<div class="mapview twview" id="twview"><div class="mapinner" id="twinner" style="width:' + m.cols * T + 'px;height:' + m.rows * T + 'px;background-image:url(&quot;' + artUrl(bg) + '&quot;)">';
     var gtd = !kind && m.guild && m.guild[guildTier()];
@@ -6196,7 +6198,7 @@
     var r = where.spot ? E.useOut(S, where.spot) : E.fishCast(S, where);
     if (r.error) { toast(r.error); return; }
     save(); renderHeader(); ui.fishBite = r.encounter || null; ui.fishWhere = where;
-    var reg = E.worldRegionDef(where.region) || {}, o = openModal('<div class="panel catch"><div class="eyebrow">' + esc((reg.name || '').toUpperCase()) + ' \u00B7 FISHING</div>' +
+    var reg = E.worldRegionDef(where.region) || {}, o = openModal('<div class="panel catch"><div class="eyebrow">' + esc((reg.name || '')) + ' \u00B7 fishing</div>' +
       '<div class="catch-stage wait"><i class="cw"></i><i class="cfloat"></i></div><div class="small muted center">Waiting for a bite\u2026</div></div>', { cls: 'catch-m' });
     sfx('tap');
     setTimeout(function () {
@@ -6211,7 +6213,7 @@
     }, 1100);
   }
   function catchHtml(r, where) {
-    var reg = E.worldRegionDef(where.region) || {}, h = '<div class="eyebrow">' + esc((reg.name || '').toUpperCase()) + ' \u00B7 FISHING</div>';
+    var reg = E.worldRegionDef(where.region) || {}, h = '<div class="eyebrow">' + esc((reg.name || '')) + ' \u00B7 fishing</div>';
     var again = '<button class="btn gold" data-act="fishagain"' + (S.player.energy < E.FISH_CAST_COST ? ' disabled' : '') + '>Cast again \u00B7 \u03DF ' + E.FISH_CAST_COST + '</button>';
     var done = '<button class="btn ghost" data-act="fishdone">Done</button>';
     if (r.kind === 'bite') {
@@ -6264,7 +6266,7 @@
   // the anglers: Netta makes your first pole, the masters in Saltmere, Port Cindral and Whaleroad upgrade it
   function anglerHtml(town, id) {
     var a = E.anglerInfo ? E.anglerInfo(S, town, id) : null; if (!a) return '';
-    var arg = town + '/' + id, h = '<div class="errand' + (a.ready ? ' ready' : '') + '"><div class="eyebrow">' + (a.rodTier === 1 ? 'MAKE YOUR OWN POLE' : 'MASTER ANGLER') + '</div><div class="small">' + esc(a.text) + '</div>';
+    var arg = town + '/' + id, h = '<div class="errand' + (a.ready ? ' ready' : '') + '"><div class="eyebrow">' + (a.rodTier === 1 ? 'Make your own pole' : 'master angler') + '</div><div class="small">' + esc(a.text) + '</div>';
     if (a.rodTier === 1 && a.state === 'active') {
       h += '<div class="tiny ' + (a.willow ? 'green' : 'muted') + '">' + (a.willow ? '\u2713' : '\u25B8') + ' Willow switch from the herb patch in Burrow Meadows' + (a.willow ? '' : ' (' + herbWhere() + ')') + '</div>' +
         '<div class="tiny ' + (a.wins >= 3 ? 'green' : 'muted') + '">' + (a.wins >= 3 ? '\u2713' : '\u25B8') + ' Hook bone: win wild fights (' + a.wins + '/3)</div>';
@@ -6298,7 +6300,7 @@
   // in towns: each town's centrepiece, and the harbor piers
   function centreModal(tid) {
     var ci = E.townCentre(S, tid); if (!ci) return;
-    var o = openModal('<div class="panel"><div class="eyebrow">' + esc(((E.TOWNS && E.TOWNS[tid]) || {}).name || '').toUpperCase() + '</div><div class="ct">' + esc(ci.name) + '</div>' +
+    var o = openModal('<div class="panel"><div class="eyebrow">' + esc(((E.towns && E.towns[tid]) || {}).name || '') + '</div><div class="ct">' + esc(ci.name) + '</div>' +
       '<div class="small muted">' + (ci.done ? 'You have been here today. Come back tomorrow.' : 'Once a day: ' + esc(ci.desc)) + '</div>' +
       '<div class="btns" style="margin-top:10px">' + (ci.done ? '' : '<button class="btn gold" data-act="centreuse" data-arg="' + tid + '">' + esc(ci.verb) + '</button>') + '<button class="btn ghost" data-act="mclose">Close</button></div></div>');
     bind(o);
@@ -6741,7 +6743,7 @@
   };
   function prestigePanel() {
     var p = S.player, c = E.canPrestige(S), leg = E.legacyPath(S);
-    var h = '<div class="card prestige"><div class="row">' + GI('laurels-trophy', '#ffd36a', 34) + '<div style="flex:1"><div class="eyebrow">PRESTIGE ' + (p.prestige ? 'RANK ' + p.prestige : '') + '</div>' +
+    var h = '<div class="card prestige"><div class="row">' + GI('laurels-trophy', '#ffd36a', 34) + '<div style="flex:1"><div class="eyebrow">Prestige ' + (p.prestige ? 'rank ' + p.prestige : '') + '</div>' +
       '<div class="ct">Walk another class line</div></div></div>' +
       '<p class="small">Reach a master class and Lv ' + E.showLv(E.PRESTIGE_LEVEL) + ', then start a new class line from Lv 1 whenever you like. The higher you climb first, the more it pays: +' + E.PRESTIGE_STATS + ' to every stat at Lv ' + E.showLv(E.PRESTIGE_LEVEL) + ', one more for every 25 levels after that, up to +' + (E.PRESTIGE_STATS + 4) + ' at Lv ' + E.MAX_PLAYER_LVL + '. You keep every skill you learned, your stats, gear, Mythos and crystals. Earlier class lines still give half their passive bonus, and each prestige gives +10% XP. Up to ' + E.MAX_PRESTIGE + ' prestiges.</p>' + (c.ok ? '<div class="small gold">Prestige now for +' + E.prestigeStats(S) + ' to every stat.</div>' : '');
     if (leg.length) h += '<div class="small">Mastered: ' + leg.filter(function (id) { return E.CLASSES[id].tier === 3; }).map(function (id) { return '<b style="color:' + E.CLASSES[id].color + '">' + esc(E.CLASSES[id].name) + '</b>'; }).join(', ') + '</div>';
