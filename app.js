@@ -2614,13 +2614,16 @@
   function sprFile(path) { return path.replace(/[^A-Za-z0-9_.-]/g, '_'); }
   function sprState() { try { return JSON.parse(localStorage.getItem('ascendSprites') || '') || { files: {} }; } catch (e) { return { files: {} }; } }
   function sprSave(st) { try { localStorage.setItem('ascendSprites', JSON.stringify(st)); } catch (e) { } }
+  // v8.4: art built into this version is newer than these older live copies, so the built-in pictures win
+  var BUILTIN_NEWER = { 'hero/face.webp': 1, 'hero/hero.webp': 1, 'walk/hero/original.webp': 1 };
+  ['orla', 'wenna', 'tavish', 'odda', 'fen', 'brisk'].forEach(function (id) { BUILTIN_NEWER['town/hollowfen/' + id + '.webp'] = 1; BUILTIN_NEWER['walk/town/hollowfen/' + id + '.webp'] = 1; });
   function sprRebuild() {
     var base = ''; try { base = Native && Native.spriteBase ? Native.spriteBase() : ''; } catch (e) { base = ''; }
     if (window.ASCEND_WEB) return;
     LIVE_ART = {};
     if (!base) return;
     var st = sprState();
-    Object.keys(st.files || {}).forEach(function (k) { LIVE_ART[k] = base + sprFile(k) + '?' + st.files[k]; });
+    Object.keys(st.files || {}).forEach(function (k) { if (!BUILTIN_NEWER[k]) LIVE_ART[k] = base + sprFile(k) + '?' + st.files[k]; });
   }
   async function spritesPoll(force) {
     if (!liveReady() || spr.busy || !Native || !Native.download) return;
@@ -3065,7 +3068,7 @@
       '<div class="btns" style="margin-top:8px"><button class="btn ghost small" data-act="backup">Copy backup</button><button class="btn ghost small" data-act="restore">Paste a backup</button></div>' +
       (prefreshInfo() ? '<div class="btns" style="margin-top:8px"><button class="btn ghost small" data-act="prefreshback">Bring back my save from before Start fresh</button></div>' : '') +
       '<div class="btns" style="margin-top:8px"><button class="btn danger small" data-act="reset">Start fresh</button></div>' +
-      '<div class="muted center" style="margin-top:12px;font-size:11px">Ascend v8.3 \u00B7 an original app made with Claude</div>' +
+      '<div class="muted center" style="margin-top:12px;font-size:11px">Ascend v8.4 \u00B7 an original app made with Claude</div>' +
       '<div class="muted center" style="margin-top:6px;font-size:10.5px;line-height:1.5">Creature and interface icons from game-icons.net by Lorc, Delapouite and contributors (CC BY 3.0), recoloured with effects added. Fonts: Rajdhani and Inter (SIL Open Font License). Painted Mythos art (Brasko, Vixi, Owlu, Nylu, Rhenni, Zippi lines) made for Ascend with Canva\u2019s AI image tool.</div></div>';
     return h;
   };
@@ -4903,7 +4906,7 @@
   // finds, landmarks). Grounds meet with soft, irregular edges: the map is drawn on a grid shifted half a tile, and
   // each layer (path, water, deep water, tall grass, rock) is cut out by one of 16 corner masks. Trees stand off the
   // grid in mixed sizes so woods look like woods. Nothing here changes where you can walk.
-  var WA_VER = '83a';
+  var WA_VER = '84a';
   function PIC(n, sz) { return '<i class="pic" style="width:' + sz + 'px;height:' + sz + 'px;background-image:url(' + artUrl('world/i_' + n + '.webp') + '?v=' + WA_VER + ')"></i>'; }
   var WA = { tex: {}, props: {}, pad: {}, cut: {}, ncut: 0, masks: null, bw: {}, nbw: 0 };
   var WLAYER = { ground: 0, ground2: 1, path: 2, grass: 3, water: 4, deep: 5, rock: 6 };

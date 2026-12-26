@@ -12,19 +12,19 @@
   function P(id, name, role, type, el, r, lv, look, talk, bio, kin) { return { id: id, name: name, role: role, type: type, el: el, rank: r, lvl: lv, look: look, talk: talk, bio: bio, kin: kin || null }; }
   var FOLK = {
     hollowfen: [
-      P('odda', 'Reeve Odda Marsh', 'Headwoman of Hollowfen', 'shield', 'water', -1, 0, 'stout headwoman with grey-streaked brown hair in a tight bun, oilskin cloak over a moss-green dress, a ring of iron keys',
+      P('odda', 'Reeve Odda Marsh', 'Headwoman of Hollowfen', 'shield', 'water', -1, 0, 'stout headwoman with brown hair in a tight bun, hooded brown oilskin cloak over a moss-green dress, a ring of iron keys',
         ['"Mind the boardwalks. The marsh keeps what falls in."', '"Hollowfen is small, but it has never once closed its doors to a traveller."'],
         'Became reeve when the old reeve walked into the fog after a Gate break and never came back. She keeps the boardwalks mended and the lamps lit.'),
-      P('fen', 'Fen Corrigan', 'Eel catcher', 'scout', 'water', 0, 3, 'wiry young eel catcher with messy black hair and mud-streaked cheeks, rolled-up sleeves, an eel trap on his back',
+      P('fen', 'Fen Corrigan', 'Eel catcher', 'scout', 'water', 0, 3, 'wiry young eel catcher with messy black hair, brown leather vest over a rolled-up cream shirt, mud-streaked trousers, a woven eel trap on his back',
         ['"I can find my way through the reeds with my eyes shut. Done it, too, on a bet."', '"Eels bite. Marsh Mythos bite harder. Both taste fine smoked."'],
         'Grew up on the boardwalks and knows every channel in the marsh. His cousin Brannoc left for the Veyl docks and writes twice a year.', ['veyl/brannoc', 'cousin']),
-      P('wenna', 'Wenna Lowe', 'Reed weaver', 'healer', 'frost', 1, 5, 'calm woman with long pale blonde braids and frost-pink cheeks, woven reed shawl, bundles of reeds under one arm',
+      P('wenna', 'Wenna Lowe', 'Reed weaver', 'healer', 'frost', 1, 5, 'calm young woman with one long copper-auburn braid and frost-pink cheeks, woven reed shawl over an ochre dress, a bundle of dried reeds in one arm',
         ['"Reed mats, reed baskets, reed splints. Mostly splints, lately."', '"Set Fen\u2019s leg twice now. Next time I\u2019m charging him."'],
         'Weaves mats, baskets and splints from frost reeds. She is the closest thing Hollowfen has to a healer, and she knows it.'),
-      P('tavish', 'Tavish Moor', 'Bog-lantern keeper', 'arcane', 'light', 1, 6, 'gaunt old man with a wispy white beard and kind sunken eyes, long grey coat, a tall pole with a glowing lantern',
+      P('tavish', 'Tavish Moor', 'Bog-lantern keeper', 'arcane', 'light', 1, 6, 'sturdy round-faced old man with a full white beard and kind eyes, long hooded grey coat over a brown tunic, a tall pole with a glowing lantern',
         ['"Follow my lights on the marsh road. Not the other ones."', '"One of the wrong lights followed me home last winter. I gave it a cup of tea."'],
         'Keeps the lanterns along the marsh road so travellers follow the right lights. He swears some of the wrong lights are lonely.'),
-      P('brisk', 'Brisk Hollen', 'Frost trapper', 'blade', 'frost', 2, 9, 'hard-faced woman with a cropped silver-blonde haircut and a frostbite scar on her chin, white fur hood, trapping spear',
+      P('brisk', 'Brisk Hollen', 'Frost trapper', 'blade', 'frost', 2, 9, 'hard-faced woman with blonde hair under a white fur hood, freckles and a frostbite scar on her chin, long white fur coat with leather straps, trapping spear',
         ['"I used to hunt Gates. Now I hunt rabbits. Rabbits don\u2019t take your partner."', '"If you\u2019re going into the Frostmarsh Gate, keep your back to the wall."'],
         'A former Guild hunter who quit after losing her partner in the Frostmarsh Gate. She traps for fur now and won\u2019t say if she misses the work.')
     ],
@@ -209,7 +209,7 @@
       ['"I sing the old songs in any inn that will have me. And a few that won\u2019t."', '"There\u2019s a verse about fourteen lights coming home. I swear I didn\u2019t write it. Nobody did."'],
       'Sings the old songs about the land in every inn that will have him. Some of the verses, he swears, nobody ever wrote.'),
       route: ['veyl', 'saltmere', 'miragewell', 'ashkeep', 'cinderford', 'hollowfen'] },
-    { p: P('orla', 'Sister Orla', 'Pilgrim', 'healer', 'light', 3, 24, 'kind-faced pilgrim woman with short grey hair and a sunburned nose, plain grey robe, many ribbons tied around one wrist',
+    { p: P('orla', 'Sister Orla', 'Pilgrim', 'healer', 'light', 3, 24, 'kind-faced old pilgrim woman with grey hair in a low bun and a sunburned nose, cream robe under a brown hooded shawl with crossed straps, many ribbons tied around one wrist',
       ['"I walk from shrine to shrine and pray for the ones the Gates took."', '"Every ribbon on my wrist is a name. Would you like to hear them?"'],
       'Walks from shrine to shrine praying for the people lost to Gate breaks. She keeps their names on ribbons around her wrist.'),
       route: ['hollowfen', 'highwatch', 'ashkeep', 'lastlamp', 'miragewell', 'saltmere', 'veyl'] },
