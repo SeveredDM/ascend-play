@@ -3925,7 +3925,7 @@
       '<div class="btns"><button class="btn small ghost" data-act="gdismiss" data-arg="' + town + '/' + id + '">Let them go</button></div>';
     else if (x.can) rec = '<div class="btns"><button class="btn block gold" data-act="grecruit" data-arg="' + town + '/' + id + '">Recruit \u00B7 \u25C6 ' + x.cost + '</button></div>';
     else if (x.why) rec = '<div class="small muted">' + esc(x.why) + '</div>';
-    var o = openModal('<div class="panel person"><div class="person-top">' + townFace(town, id, 'person-face') + '<div><div class="eyebrow">' + esc(E.towns[town].name) + '</div><div class="ct">' + esc(p0.name) + '</div>' +
+    var o = openModal('<div class="panel person"><div class="person-top">' + townFace(town, id, 'person-face') + '<div><div class="eyebrow">' + esc(E.TOWNS[town].name) + '</div><div class="ct">' + esc(p0.name) + '</div>' +
       '<div class="small muted">' + esc(p0.role) + '</div><div style="margin-top:4px">' + typeChip(p0.type) + ' ' + elName(p0.el) + '</div></div></div>' +
       '<div class="person-line">' + esc(r.line) + '</div>' + bioh + (r.gift ? '<div class="small gold">They press ' + r.gift + ' crystals into your hand. "For luck."</div>' : '') + erh +
       (p0.rank >= 0 ? '<div class="tiny muted" style="margin:6px 0">' + esc(T.desc) + (x.have ? '' : ' Joins at Lv ' + Math.max(1, p0.lvl) + '.') + '</div>' : '') + rec +
@@ -4511,7 +4511,7 @@
     known.sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0) || a.hunt.lvl - b.hunt.lvl; }).forEach(function (x) {
       var d = x.def, nm = d.name.split(',')[0];
       h += '<div class="card trial legend" style="--gc:' + d.color + '"><div class="row">' + artImg(spiritArt(x.id, x.done ? 0 : 2), 84) +
-        '<div style="flex:1;min-width:0"><div class="eyebrow">' + (x.done ? 'Legend bound' : 'legend hunt \u00B7 step ' + Math.min(5, x.step + 1) + ' of 5') + '</div><div class="ct">' + esc(nm) + '</div>' +
+        '<div style="flex:1;min-width:0"><div class="eyebrow">' + (x.done ? 'Legend bound' : 'Legend hunt \u00B7 step ' + Math.min(5, x.step + 1) + ' of 5') + '</div><div class="ct">' + esc(nm) + '</div>' +
         '<div class="small">' + rarChip(d.rarity) + ' ' + elName(d.el) + ' \u00B7 ' + esc(x.regionName) + '</div>' +
         (x.done ? '' : '<div class="small muted" style="margin-top:3px">\u201C' + esc(x.rumor) + '\u201D</div>') + '</div></div>';
       if (!x.done) {
@@ -4545,7 +4545,7 @@
     E.contractBoard(S).forEach(function (c) {
       var x = E.ELEMENTS[c.el], r = c.reward, g = E.GATES[c.gate];
       h += '<div class="card contract" style="--gc:' + x.color + '"><div class="row"><div class="c-ic">' + GI(c.icon, x.color, 30) + '</div>' +
-        '<div style="flex:1;min-width:0"><div class="eyebrow">' + esc(E.contract_types[c.type].name) + (c.firstToday ? ' \u00B7 <span class="green">bonus</span>' : '') + '</div><div class="ct">' + esc(g.name) + '</div>' +
+        '<div style="flex:1;min-width:0"><div class="eyebrow">' + esc(E.CONTRACT_TYPES[c.type].name) + (c.firstToday ? ' \u00B7 <span class="green">bonus</span>' : '') + '</div><div class="ct">' + esc(g.name) + '</div>' +
         '<div class="muted small">' + esc(c.desc) + '</div><div class="small" style="margin-top:3px">' + elName(c.el) + ' \u00B7 <span class="shard">\u2B22 ' + Math.round(r.shards * (c.firstToday ? 1.5 : 1)) + '</span> \u00B7 <span class="gold">\u25C6 ' + r.cr + '</span> \u00B7 +' + r.xp + ' XP</div></div>' +
         '<button class="btn small" data-act="contract" data-arg="' + c.id + '"' + (p.energy < c.cost ? ' disabled' : '') + '>Start<br>\u03DF ' + c.cost + '</button></div></div>';
     });
@@ -5201,7 +5201,7 @@
         '</div></div>';
     } else if (mk && mk.kind === 'gate') {
       var g = E.GATES[mk.gate], gi = mk.gate;
-      h += '<div class="panel mapact" style="--gc:' + g.color + '"><div class="row"><div><div class="eyebrow">' + (mk.rift ? (mk.rift.unstable ? 'Unstable rift' : 'rift') + ' \u00B7 closes in ' + fmtLeftShort(Math.max(0, (mk.rift.unstable ? mk.rift.breakAt : mk.rift.ends) - Date.now())) : 'gate') + ' \u00B7 LV ' + g.rec + '+</div><div class="ct">' + esc(g.name) + '</div></div><span class="spacer"></span>' +
+      h += '<div class="panel mapact" style="--gc:' + g.color + '"><div class="row"><div><div class="eyebrow">' + (mk.rift ? (mk.rift.unstable ? 'Unstable rift' : 'Rift') + ' \u00B7 closes in ' + fmtLeftShort(Math.max(0, (mk.rift.unstable ? mk.rift.breakAt : mk.rift.ends) - Date.now())) : 'gate') + ' \u00B7 LV ' + g.rec + '+</div><div class="ct">' + esc(g.name) + '</div></div><span class="spacer"></span>' +
         (E.hardUnlocked(S, gi) ? '<button class="btn small hardbtn" data-act="enterhard" data-arg="' + gi + '">Hard</button>' : '') + '</div></div>';
     } else if (mk && mk.kind === 'lair') {
       var li = E.legendInfo ? E.legendInfo(S).filter(function (x) { return x.id === mk.hunt; })[0] : null;
@@ -5904,7 +5904,7 @@
     if (!twWalkable(m, w.x, w.y) && !twDoorAt(m, w.x, w.y)) { w.x = m.start[0]; w.y = m.start[1]; }
     var bg = kind === 'guild' && window.TOWNMAPS['guild@t0'] ? 'map/in_guild_t' + guildTier() + '.webp' : kind ? 'map/in_' + kind + '_' + tid + '.webp' : 'map/town_' + tid + '.webp';
     // v7.8: the same slim bar as the world map, so the town map gets the room (the walking tip lives in the town's welcome note)
-    var h = '<div class="panel maphead slim"><div class="mh-row"><div class="mh-txt"><div class="eyebrow">' + (kind ? esc(window.townmaps[tid].name) : 'town \u00B7 safe') + '</div><div class="ct">' + esc(placeName(m, tid, kind)) + '</div></div>' +
+    var h = '<div class="panel maphead slim"><div class="mh-row"><div class="mh-txt"><div class="eyebrow">' + (kind ? esc(window.TOWNMAPS[tid].name) : 'Town \u00B7 safe') + '</div><div class="ct">' + esc(placeName(m, tid, kind)) + '</div></div>' +
       '<div class="mh-btns">' + (kind ? '<button class="btn small ghost" data-act="twout" title="Go outside">' + PIC('gate', 20) + '<span>Outside</span></button>' : '<button class="btn small" data-act="worldmap" title="World map">' + PIC('map', 20) + '<span>Map</span></button><button class="btn small ghost" data-act="twleave" title="Leave town">' + PIC('travel', 20) + '<span>Leave</span></button>') + '</div></div></div>';
     h += '<div class="mapview twview" id="twview"><div class="mapinner" id="twinner" style="width:' + m.cols * T + 'px;height:' + m.rows * T + 'px;background-image:url(&quot;' + artUrl(bg) + '&quot;)">';
     var gtd = !kind && m.guild && m.guild[guildTier()];
@@ -6266,7 +6266,7 @@
   // the anglers: Netta makes your first pole, the masters in Saltmere, Port Cindral and Whaleroad upgrade it
   function anglerHtml(town, id) {
     var a = E.anglerInfo ? E.anglerInfo(S, town, id) : null; if (!a) return '';
-    var arg = town + '/' + id, h = '<div class="errand' + (a.ready ? ' ready' : '') + '"><div class="eyebrow">' + (a.rodTier === 1 ? 'Make your own pole' : 'master angler') + '</div><div class="small">' + esc(a.text) + '</div>';
+    var arg = town + '/' + id, h = '<div class="errand' + (a.ready ? ' ready' : '') + '"><div class="eyebrow">' + (a.rodTier === 1 ? 'Make your own pole' : 'Master angler') + '</div><div class="small">' + esc(a.text) + '</div>';
     if (a.rodTier === 1 && a.state === 'active') {
       h += '<div class="tiny ' + (a.willow ? 'green' : 'muted') + '">' + (a.willow ? '\u2713' : '\u25B8') + ' Willow switch from the herb patch in Burrow Meadows' + (a.willow ? '' : ' (' + herbWhere() + ')') + '</div>' +
         '<div class="tiny ' + (a.wins >= 3 ? 'green' : 'muted') + '">' + (a.wins >= 3 ? '\u2713' : '\u25B8') + ' Hook bone: win wild fights (' + a.wins + '/3)</div>';
@@ -6300,7 +6300,7 @@
   // in towns: each town's centrepiece, and the harbor piers
   function centreModal(tid) {
     var ci = E.townCentre(S, tid); if (!ci) return;
-    var o = openModal('<div class="panel"><div class="eyebrow">' + esc(((E.towns && E.towns[tid]) || {}).name || '') + '</div><div class="ct">' + esc(ci.name) + '</div>' +
+    var o = openModal('<div class="panel"><div class="eyebrow">' + esc(((E.TOWNS && E.TOWNS[tid]) || {}).name || '') + '</div><div class="ct">' + esc(ci.name) + '</div>' +
       '<div class="small muted">' + (ci.done ? 'You have been here today. Come back tomorrow.' : 'Once a day: ' + esc(ci.desc)) + '</div>' +
       '<div class="btns" style="margin-top:10px">' + (ci.done ? '' : '<button class="btn gold" data-act="centreuse" data-arg="' + tid + '">' + esc(ci.verb) + '</button>') + '<button class="btn ghost" data-act="mclose">Close</button></div></div>');
     bind(o);
