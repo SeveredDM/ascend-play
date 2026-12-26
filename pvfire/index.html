@@ -2424,6 +2424,25 @@ input[type=checkbox], input[type=radio], input[type=range] { min-height: 0; acce
 .evo-row, .evo-line, .evo-grp { background: none; border: 0; }
 .seg3 button { padding-left: 7px; padding-right: 7px; }
 .evo-route { background: none; border: 0; border-bottom: 1px solid #332e2e; border-radius: 0; padding: 8px 0 12px; margin: 0; } .evo-step.cur { outline: 0; } .evo-step { padding: 4px 2px; }
+/* checks at phone size */
+.b-scene { z-index: 0; }
+.view-title { text-shadow: none; } #main { padding-top: 10px; }
+.b-hold { border: 0; background: none; } .b-hold-t { text-align: left; }
+.shop-row .gi, .shop-row > .pic { width: 38px; height: 38px; } .shop-row b { font: 600 17px/21px var(--head); } .shop-row .btn:not([disabled]) { background: var(--fire); border-color: #ff9a4a; color: #1c0a03; }
+.note { border: 0; border-left: 4px solid #a8552c; background: none; padding: 2px 0 2px 12px; font-size: 14px; } .note .gi { display: none; }
+.gear-top { display: block; } .hero-show { filter: none; padding: 0; text-align: center; } .hero-show img { width: 150px !important; height: 150px !important; object-fit: cover; filter: none; } .slot-l { font-size: 14px; color: #ffc98f; margin-top: 10px; }
+.item { border-bottom: 1px solid var(--line); background: none; padding: 11px 0; } .item.eq { background: none; }
+.newtag { background: none; color: #ffb066; box-shadow: none; font: 700 13.5px 'Archivo', sans-serif; padding: 0; }
+.mtrack .btns .btn { flex: 1 1 44%; min-height: 44px; }
+.seg button, .seg button.small-seg { font-size: 14px; } .seg:has(.small-seg) { display: grid; grid-template-columns: repeat(3, 1fr); }
+.jcats button.on, .chips-row button.on, .seg button.on { box-shadow: none; }
+.dstat .bar { background: var(--track); height: 24px; } .dstat .bar span { line-height: 24px; text-shadow: 0 1px 2px #000; } .dstat .bar.hp i { background: linear-gradient(90deg, #d9851e, #d9381a 55%, #7a3580); } .dstat .bar.mp i { background: linear-gradient(90deg, #4a8fd0, #3a6fc8 55%, #5b55c8); }
+.dungeon { background: #0d0b10; } .dbar { background: var(--track); border-radius: 0; } .dbar i { background: var(--burn); }
+.atl-h { background: none; border-top: 1px solid var(--line); padding: 12px 0; margin: 0 !important; }
+.pv-card { background: none; border: 1px solid var(--line); } .pv-card.on { background: var(--coal); border-color: #ff8a2e; box-shadow: none; } .pv-card span { font-size: 11.5px; letter-spacing: -.3px; overflow: visible; }
+.pv-top { align-items: flex-start; } .pv-id .pv-acts { flex-direction: column; } .pv-bond { background: var(--fire); color: #1c0a03; border: 2px solid #ff9a4a; box-shadow: none; }
+.pv-stage, .pv-move, .pv-side { background: none; } .pv-move { border: 0; border-top: 1px solid var(--line); padding: 11px 0; } .pv-move.on { border-color: #ff8a2e; } .pv-moves { gap: 0; }
+.dungeon .d-top .wv { font-size: 13px; letter-spacing: 0; }
 /* web build (iPhone Safari): reminders need the Android app; keep the notch clear */
 .row:has(> [data-act=notif]), .field:has([data-act=hours]), .field:has(#qs), .btns:has([data-act=testnotif]), [data-act=askperm] { display: none !important; }
 .panel:has(#rh) > .muted { display: none; }
