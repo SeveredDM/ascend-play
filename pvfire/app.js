@@ -320,7 +320,7 @@
     if (!m) { sysOpen = false; return; }
     sysOpen = true;
     if (m.kind === 'lvl') { sfx('levelup'); buzz(120); } else if (m.kind === 'evo') { sfx('evolve'); buzz(200); }
-    var o = openModal('<div class="panel"><div class="ptitle">' + esc(m.title) + '</div>' +
+    var o = openModal('<div class="panel"><div class="ptitle">' + esc(String(m.title).replace(/^\[ | \]$/g, '')) + '</div>' +
       (m.big ? '<div class="big">' + esc(calm(m.big)) + '</div>' : '') +
       '<div class="body">' + m.body + '</div><div style="margin-top:16px"><button class="btn gold block" data-act="sys-ok">Confirm</button></div></div>',
       { cls: 'sysmsg ' + m.kind, onClose: function () { if (m.onDone) { sysOpen = false; m.onDone(); if (sysQueue.length) setTimeout(nextSys, 60); } else setTimeout(nextSys, 60); } });
@@ -1576,7 +1576,7 @@
   function floatTag(el, text, cls) {
     if (!el) return;
     var c = center(el);
-    var d = spawn('tag ' + (cls || ''), c.x, c.y - c.h / 2 - 6, esc(text), 1100);
+    var d = spawn('tag ' + (cls || ''), c.x, c.y - c.h / 2 - 6, esc(calm(text)), 1100);
     if (!anim.skip && d.animate) d.animate([{ transform: 'translate(-50%,6px)', opacity: 0 }, { transform: 'translate(-50%,0)', opacity: 1, offset: .2 },
       { transform: 'translate(-50%,-22px)', opacity: 0 }], { duration: 1100 * spd(), easing: 'ease-out' });
   }
@@ -1690,7 +1690,7 @@
   }
   function banner(text, cls) {
     if (anim.skip) return Promise.resolve();
-    var d = document.createElement('div'); d.className = 'bbanner ' + (cls || ''); d.textContent = text;
+    var d = document.createElement('div'); d.className = 'bbanner ' + (cls || ''); d.textContent = calm(text);
     stageEl.appendChild(d);
     return animate(d, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1.4)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .2 },
       { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .8 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(.95)' }], 900).then(function () { d.remove(); });
@@ -2074,7 +2074,7 @@
     var stock = E.shopStock(S), ri = E.restockInfo(S); save();
     var h = '<div class="panel"><div class="ptitle">Armory<small>You have \u25C6 ' + S.player.crystals + ' \u00B7 new stock in ' + fmtLeftShort(ri.refreshAt - Date.now()) + '</small></div>' +
       stock.map(function (it) {
-        var tag = it.featured ? '<div class="small gold">\u2605 Featured: always Epic or better</div>' : it.stretch ? '<div class="small" style="color:#7fd4ff">\u25B2 A tier above your level</div>' : '';
+        var tag = it.featured ? '<div class="small gold">\u2605 Featured: always Epic or better</div>' : it.stretch ? '<div class="small" style="color:#ffb066">\u25B2 A tier above your level</div>' : '';
         return (tag ? '<div style="margin:6px 0 -4px">' + tag + '</div>' : '') + itemRowHtml(it, false, it.sold ? '<span class="muted">SOLD</span>' : '<button class="btn small gold" data-act="buy" data-arg="' + it.uid + '"' + (S.player.crystals < it.price ? ' disabled' : '') + '>Buy<br>\u25C6 ' + it.price + '</button>');
       }).join('') +
       '<div class="row" style="margin-top:10px"><div style="flex:1"><b>Restock now</b><div class="muted small">' + (ri.left ? ri.left + ' of 2 left today' : 'Next in ' + fmtLeftShort(ri.nextAt - Date.now())) + '</div></div>' +
@@ -2253,7 +2253,7 @@
       '<div><b>' + (thisW.stepDays ? Math.round(thisW.steps / thisW.stepDays).toLocaleString() : '\u2013') + '</b><span>avg steps</span></div>' +
       '<div><b>' + S.player.streak + '</b><span>day streak</span></div><div><b>' + (S.player.bestStreak || 0) + '</b><span>best streak</span></div><div><b>' + qTot + '</b><span>quests ever</span></div></div>' +
       (S.settings.proofs !== false && thisW.quests ? '<div class="muted small center" style="margin-top:6px">' + noteCountWeek(thisW) + ' of ' + thisW.quests + ' quests this week have a note, steps or a finished timer.</div>' : '') + '</div>';
-    h += '<div class="panel"><div class="ptitle">Quests Done per Week</div>' + bars(W.map(function (w) { return w.quests; }), maxQ, '#3fb8ff', function (v) { return v; }) + '</div>';
+    h += '<div class="panel"><div class="ptitle">Quests Done per Week</div>' + bars(W.map(function (w) { return w.quests; }), maxQ, '#ff7a28', function (v) { return v; }) + '</div>';
     h += '<div class="panel"><div class="ptitle">All-Clear Days per Week<small>Days you finished every daily quest</small></div>' + bars(W.map(function (w) { return w.clears; }), 7, '#ffd36a', function (v) { return v; }) + '</div>';
     if (W.some(function (w) { return w.stepDays; })) h += '<div class="panel"><div class="ptitle">Average Steps per Night<small>Counted by your watch</small></div>' + bars(W.map(function (w) { return w.stepDays ? Math.round(w.steps / w.stepDays) : 0; }), maxS, '#5fd38a', function (v) { return v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v; }) + '</div>';
     var rec = S.quests.filter(function (q) { return q.type !== 'once'; });
@@ -2322,7 +2322,7 @@
         (b.claimed ? '<div class="bty-c">\u2713</div>' : b.done ? '<button class="btn small gold" data-act="bclaim" data-arg="' + slot + ':' + b.i + '">Claim</button>' : '<div class="bty-n">' + b.have + '/' + b.need + '</div>') + '</div>';
     }).join('');
     var got = L.length - bo.left;
-    h += '<div class="bchest' + (bo.ready ? ' ready' : bo.claimed ? ' open' : '') + '">' + GI('open-treasure-chest', bo.claimed ? '#5fd38a' : bo.ready ? '#ffd36a' : '#6b7fa6', 40) +
+    h += '<div class="bchest' + (bo.ready ? ' ready' : bo.claimed ? ' open' : '') + '">' + GI('open-treasure-chest', bo.claimed ? '#5fd38a' : bo.ready ? '#ffd36a' : '#a39898', 40) +
       '<div class="bc-m"><b>' + esc(bo.reward.label) + '</b><div class="muted small">' + (bo.claimed ? 'Opened. Come back ' + (slot ? 'next week' : 'tomorrow') + '.' : 'Claim all ' + L.length + ' bounties to open it (' + got + '/' + L.length + ').') + '</div>' +
       '<div class="bty-r">' + rewardLine(bo.reward) + '</div></div>' + (bo.ready ? '<button class="btn small gold" data-act="bbonus" data-arg="' + slot + '">Open</button>' : '') + '</div>';
     return h + '</div>';
@@ -3838,7 +3838,7 @@
     h += jobBoardHtml(x);
     h += '<div class="panel"><div class="ptitle">Guild Board<small>New orders every day</small></div>' + x.board.map(function (o) {
       var cost = o.kind === 'hunt' ? '\u26A1 ' + o.energy : o.kind === 'donate' ? '\u25C6 ' + o.cost : '\u2B22 ' + o.cost;
-      return '<div class="bty' + (o.done ? ' claimed' : '') + '">' + GI(o.kind === 'hunt' ? 'crossed-swords' : o.kind === 'donate' ? 'two-coins' : 'anvil', o.done ? '#5fd38a' : '#3fb8ff', 26, 'bty-i') +
+      return '<div class="bty' + (o.done ? ' claimed' : '') + '">' + GI(o.kind === 'hunt' ? 'crossed-swords' : o.kind === 'donate' ? 'two-coins' : 'anvil', o.done ? '#5fd38a' : '#ffb066', 26, 'bty-i') +
         '<div class="bty-m"><div class="bty-t">' + esc(o.title) + '</div><div class="bty-r">' + esc(o.text) + ' \u00B7 +' + o.merit + ' merit</div></div>' +
         (o.done ? '<div class="bty-c">\u2713</div>' : '<button class="btn small" data-act="gorder" data-arg="' + o.i + '">' + cost + '</button>') + '</div>';
     }).join('') + '</div>';
@@ -3853,7 +3853,7 @@
     if (x.slots) {
       h += '<div class="panel"><div class="ptitle">Expeditions<small>' + x.exps.length + ' of ' + x.expMax + ' out</small></div>';
       h += x.exps.map(function (e) {
-        return '<div class="bty' + (e.done ? ' done' : '') + '">' + GI(e.def.icon, e.done ? '#ffd36a' : '#3fb8ff', 26, 'bty-i') + '<div class="bty-m"><div class="bty-t">' + esc(e.def.name) + '</div>' +
+        return '<div class="bty' + (e.done ? ' done' : '') + '">' + GI(e.def.icon, e.done ? '#ffd36a' : '#ffb066', 26, 'bty-i') + '<div class="bty-m"><div class="bty-t">' + esc(e.def.name) + '</div>' +
           '<div class="bty-r">' + e.crew.map(function (c) { return esc((E.townPerson(c.town, c.id) || {}).name || c.id); }).join(', ') + ' \u00B7 ' + Math.round(e.chance * 100) + '% to go well</div></div>' +
           (e.done ? '<button class="btn small gold" data-act="gcollect" data-arg="' + e.i + '">Collect</button>' : '<div class="bty-c small">' + fmtLeftShort(e.left) + '</div>') + '</div>';
       }).join('');
@@ -4090,7 +4090,7 @@
   // ---------- v7.1: Gates are caves you explore ----------
   // The whole run is one map: chambers, tunnels, dead ends. Fog lifts as you walk. Wild Mythos jump out of the dark,
   // things glint on the floor, elites stand in the tunnels and the boss waits in one of the far chambers.
-  function dunRoomLabel() { var pr = E.dungeonProgress(S); return pr ? 'EXPLORED ' + pr.pct + '%' : 'GATE'; }
+  function dunRoomLabel() { var pr = E.dungeonProgress(S); return pr ? 'Explored ' + pr.pct + '%' : 'Gate'; }
   function dunMiniProgress() {
     var pr = E.dungeonProgress(S); if (!pr) return '';
     return '<div class="dprog small" style="margin:6px 0"><div class="dbar"><i style="width:' + pr.pct + '%"></i></div><div class="muted center">Explored ' + pr.pct + '% of the Gate</div></div>';
@@ -4319,7 +4319,7 @@
       (spring ? '<button class="btn small" data-x="dspring">' + GI('water-splash', '#7fd4ff', 14) + ' Healing Spring</button>' : '') + '</div>' +
       (run.bless.length ? '<div class="dbless">' + run.bless.map(function (id) { var bl = E.DUNGEON_BLESS.filter(function (x) { return x.id === id; })[0]; return '<span class="chip">' + GI('star-swirl', '#7fe8ff', 12) + ' ' + esc(bl.name) + '</span>'; }).join('') + '</div>' : '') +
       '<div class="dfound small">' + (run.key ? '<span class="chip gold">' + GI('key', '#ffd36a', 12) + ' Sigil</span> ' : '') + '<span class="muted">Found ' + run.got.picks + ' thing' + (run.got.picks === 1 ? '' : 's') + ' \u00B7 \u25C6 ' + run.got.cr + ' \u00B7 seals ' + (S.player.seals || 0) + '</span></div>';
-    var top = document.getElementById('dtopline'); if (top) top.textContent = (here ? here.name.toUpperCase() : '') + ' \u00B7 EXPLORED ' + pr.pct + '%';
+    var top = document.getElementById('dtopline'); if (top) top.textContent = (here ? here.name : '') + ' \u00B7 explored ' + pr.pct + '%';
     var bar = document.getElementById('dtopbar'); if (bar) bar.style.width = pr.pct + '%';
     bindDunButtons(run);
   }
@@ -4444,7 +4444,7 @@
     dunEl.classList.toggle('crimson', !!run.crimson); dunEl.classList.toggle('hollow', !!run.hollow); dunEl.classList.toggle('final', !!run.final);
     var title = run.final && window.finalAreaName ? window.finalAreaName() : g.name;
     var h = '<div class="d-top"><div class="rank-badge small">' + (run.final ? '\u2726' : E.tierNum(g.rank)) + '</div><div style="flex:1;min-width:0"><div class="gn">' + esc(title) + (run.hard ? ' <span class="hardtag">HARD</span>' : '') + (run.unstable ? ' <span class="hardtag unst">Unstable</span>' : '') + '</div>' +
-      '<div class="dbar"><i id="dtopbar" style="width:' + pr.pct + '%"></i></div><div class="wv" id="dtopline">' + esc((here ? here.name : '').toUpperCase()) + ' \u00B7 EXPLORED ' + pr.pct + '%</div></div>' +
+      '<div class="dbar"><i id="dtopbar" style="width:' + pr.pct + '%"></i></div><div class="wv" id="dtopline">' + esc(here ? here.name : '') + ' \u00B7 explored ' + pr.pct + '%</div></div>' +
       '<button class="spd" data-x="dleave">' + (run.crimson ? '\uD83D\uDD12 Sealed' : 'Leave') + '</button></div>' +
       (run.crimson ? '<div class="dtwist crimson"><b>Crimson seal</b> No leaving and no running until the boss falls. Stronger foes, bigger rewards.</div>' : '') +
       (run.hollow ? '<div class="dtwist hollow"><b>Hollow depth</b> A second dungeon under ' + esc(g.name) + '. ' + (rule ? '<b>' + esc(rule.name) + ':</b> ' + esc(rule.text) : '') + '</div>' : '') +
@@ -5164,7 +5164,7 @@
     el.innerHTML = h;
   }
   // v7.8: element icons in place of the words, so the line never runs out of room
-  function zoneLine(z) { return z.id ? 'LV ' + E.showLv(z.lvl[0]) + '\u2013' + E.showLv(z.lvl[1]) + ' <span class="zl-els">' + z.els.map(function (e) { return '<i title="' + E.ELEMENTS[e].name + '">' + E.ELEMENTS[e].icon + '</i>'; }).join('') + '</span>' : 'SAFE \u00B7 NO WILD FIGHTS'; }
+  function zoneLine(z) { return z.id ? 'Level ' + E.showLv(z.lvl[0]) + '\u2013' + E.showLv(z.lvl[1]) + ' <span class="zl-els">' + z.els.map(function (e) { return '<i title="' + E.ELEMENTS[e].name + '">' + E.ELEMENTS[e].icon + '</i>'; }).join('') + '</span>' : 'SAFE \u00B7 NO WILD FIGHTS'; }
   function wildWhere(a) {
     var hb = E.spiritHabitat && E.spiritHabitat(a.id), regs = hb && hb.regions ? hb.regions : [];
     return regs.length ? regs.slice(0, 3).map(function (r) { return r.name; }).join(', ') : 'out on the world map';
@@ -5241,8 +5241,8 @@
     b.className = 'mbanner ' + m.kind;
     if (g) b.style.setProperty('--gc', g.color);
     sfx(g ? 'gate' : 'quest');
-    b.innerHTML = g ? '<div class="mb-eye">\u26A0 ' + (m.rift ? (m.rift.unstable ? 'UNSTABLE RIFT' : 'RIFT') : 'GATE') + ' DETECTED \u00B7 ' + E.tierName(g.rank).toUpperCase() + ' \u00B7 LV ' + E.showLv(g.rec) + '+</div><div class="mb-name">' + esc(g.name) + '</div><div class="mb-line">' + esc(GATE_OMEN[m.gate] || 'You can enter this Gate.') + '</div>'
-      : m.kind === 'zone' ? '<div class="mb-eye">' + esc((m.region || '').toUpperCase()) + ' \u00B7 LV ' + E.showLv(m.lvl[0]) + '\u2013' + E.showLv(m.lvl[1]) + '</div><div class="mb-name">' + esc(m.name) + '</div>'
+    b.innerHTML = g ? '<div class="mb-eye">\u26A0 ' + (m.rift ? (m.rift.unstable ? 'Unstable Rift' : 'Rift') : 'Gate') + ' found \u00B7 ' + E.tierName(g.rank) + ' \u00B7 level ' + E.showLv(g.rec) + '+</div><div class="mb-name">' + esc(g.name) + '</div><div class="mb-line">' + esc(GATE_OMEN[m.gate] || 'You can enter this Gate.') + '</div>'
+      : m.kind === 'zone' ? '<div class="mb-eye">' + esc(m.region || '') + ' \u00B7 level ' + E.showLv(m.lvl[0]) + '\u2013' + E.showLv(m.lvl[1]) + '</div><div class="mb-name">' + esc(m.name) + '</div>'
       : m.kind === 'lair' ? '<div class="mb-eye">\u2726 LEGEND\u2019S LAIR</div><div class="mb-name">' + esc(m.title || 'A lair') + '</div><div class="mb-line">The air here hums. Something old is watching.</div>'
       : '<div class="mb-eye">\u2726 SAFE HAVEN</div><div class="mb-name">' + esc(m.name || 'Town') + '</div><div class="mb-line">Lanterns, friends and a warm bed.</div>';
     vw.appendChild(b);
@@ -5564,7 +5564,7 @@
         '<div class="sl">Lv ' + own.lvl + '/' + E.MAX_ALLY_LVL + (maxed ? ' · MAX' : ' · ' + own.xp + '/' + need + ' XP') + '</div><div class="bar sp"><i style="width:' + (maxed ? 100 : own.xp / need * 100) + '%"></i></div>' +
         '<div class="sl pink">♥ Bond ' + (own.bond || 0) + '/' + E.MAX_BOND + (bondTasteLine(id) ? ' <span class="muted tiny">· ' + esc(bondTasteLine(id)) + '</span>' : '') + '</div>' + '<div class="pv-acts"><button class="btn small pv-bond" data-x="bond"' + (E.bondPlaysLeft(S) > 0 && (own.bond || 0) < E.MAX_BOND ? '' : ' disabled') + '>♥ Bond' + ((own.bond || 0) >= E.MAX_BOND ? ' · full' : ' · ' + E.bondPlaysLeft(S) + ' left today') + '</button><button class="btn small ghost" data-x="swap">Swap</button></div>' + (u.cmd < own.lvl ? '<div class="sl gold small">Fights at Lv ' + E.showLv(u.cmd) + ' until you reach Lv ' + E.showLv(E.effLv(own.lvl) - E.COMMAND_GAP) + '. A Mythos can fight at most ' + (2 * E.COMMAND_GAP) + ' levels above you.</div>' : '') + '</div></div>';
       h += '<div class="ptitle">Stats<small>In battle, with your gear and bonuses</small></div><div class="pv-stats">' +
-        stat('HP', u.maxHp, mx.hp, '#5fd38a') + stat('Attack', Math.round(u.atk), Math.round(mx.atk), '#ff7a5a') + stat('Defense', Math.round(u.def), Math.round(mx.def), '#3fb8ff') +
+        stat('HP', u.maxHp, mx.hp, '#5fd38a') + stat('Attack', Math.round(u.atk), Math.round(mx.atk), '#ff7a5a') + stat('Defense', Math.round(u.def), Math.round(mx.def), '#ffb066') +
         stat('Crit chance', u.crit + '%', 0) + stat('Call cost', a.call + ' MP', 0) + (u.ward ? stat('Ward', Math.round(u.ward * 100) + '%', 0) : '') +
         (u.aoe ? stat('Hits', 'All enemies', 0) : u.hits > 1 ? stat('Hits', u.hits + ' per attack', 0) : '') + (u.heal ? stat('Heals', 'Yes', 0) : '') + '</div>';
       h += '<div class="ptitle">Moves<small>Tap a move to see it</small></div><div class="pv-stage"><div class="fxl"></div><div class="pv-src"><div class="spr">' + artImg(spiritArt(id, F.art != null ? F.art : F.idx), 64) + '</div></div><div class="pv-tgt"><div class="spr">' + GI('stone-tower', '#9aa6c4', 54) + '</div></div></div><div class="pv-moves">' +
